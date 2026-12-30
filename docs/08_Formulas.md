@@ -52,6 +52,40 @@ R is the circularity C_I plus the aspect-ratio correction term (0.913 − C_AR).
 
 > Particles in the 0.1–0.9 range of Krumbein (1941) correspond to R values of 0.7–0.913 (Takashimizu & Iiyoshi, 2016). Lower values are more angular; values approaching 0.913 are well rounded.
 
+### Relationship between circularity and R
+
+The term in parentheses, (0.913 − C_AR), depends only on the aspect ratio. Among particles with the same aspect ratio, therefore, R falls by exactly as much as circularity falls. If the imaging and image-processing conditions are also the same, this decrease can be regarded as an increase in the irregularity of the outline, that is, a loss of roundness as expressed by R. Note, however, that circularity also falls when the whole particle is constricted or concave, or when the number of pixels or the binarization differs.
+
+### Image size and small variations in the values
+
+Even for a perfect circle, circularity does not reach 1 in a digital image. Takashimizu & Iiyoshi (2016) obtained a maximum of 0.913 with a test circle 100 pixels in diameter, and this value is used in the formula. The measured value varies slightly with the number of pixels and with how the pixels along the edge are arranged. In our tests, the circularity of a perfect circle was 0.897–0.912 at a diameter of 100 pixels and 0.899–0.903 at 500 pixels (ImageJ 1.47q, used in the 2016 paper, and 1.54g gave the same results). For the same reason, R can slightly exceed 0.913. Do not read much into differences of about 0.01 between individual particles; compare samples by the distribution or the median of many particles.
+
+### Comparison with Krumbein's roundness (December 2026)
+
+The particles in the visual chart of Krumbein (1941) (roundness 0.1–0.9, 9 particles each, 81 in total) were measured again with the binarization method of v2.0 and ImageJ 1.54g, using a new scan (300 dpi) separate from the one in the 2016 paper. Even the smallest particle has a minor axis of 160 pixels. All particles were used; none was excluded.
+
+| Correlation with Krumbein's roundness | Circularity alone | R | R in the 2016 paper |
+|---|---|---|---|
+| Individual particles (quadratic regression) | 0.841 (0.792–0.891) | 0.940 (0.923–0.957) | 0.937 |
+| Individual particles (linear) | 0.841 (0.791–0.889) | 0.921 (0.900–0.942) | — |
+| Means of the 9 classes (quadratic regression) | 0.978 (0.925–0.991) | 0.995 (0.980–0.996) | 0.995 |
+
+Values in parentheses are 95% confidence intervals (4,000 bootstrap samples, resampling particles within each class). The quadratic regression expresses Krumbein's roundness as a second-degree polynomial of circularity or R.
+
+<img src="images/Krumbein_comparison.png" alt="Two scatter plots against Krumbein's roundness. With circularity, elongated particles lie to the left of the others. With R, elongated particles overlap with the others and gather near the curve." width="760">
+
+**What the comparison shows**
+
+- For individual particles, R correlated more strongly than circularity (difference 0.098 with quadratic regression, 95% confidence interval 0.048–0.150).
+- With circularity, elongated particles tend to have lower values than other particles of the same roundness. With R, this shift is smaller.
+
+**Points to note**
+
+- For the means of the 9 classes, the difference is not certain (95% confidence interval −0.002 to 0.066).
+- R still has a weak relationship with the aspect ratio (correlation within classes: 0.26 for R, −0.75 for circularity).
+- For well-rounded particles, differences in R become small. The mean was 0.894 at roundness 0.8 and 0.897 at 0.9.
+- The chart is black and white to begin with. This comparison does not test how well the binarization works on photographs (for binarization, see Section 7).
+
 ---
 
 ## 3. Statistics of R

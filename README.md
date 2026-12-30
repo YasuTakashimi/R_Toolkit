@@ -1,5 +1,7 @@
 # R_Toolkit
 
+[![ImageJ Macro](https://img.shields.io/badge/ImageJ_Macro-1F5C4E)](scripts/) [![R](https://img.shields.io/badge/R-276DC3)](scripts/) [![License: MIT](https://img.shields.io/badge/License-MIT-5F5F5F)](LICENSE) [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20316299-0072B2)](https://doi.org/10.5281/zenodo.20316299)
+
 *[日本語版はこちら / Japanese version here](README_ja.md)*
 
 A suite of ImageJ macros and R scripts for semi-automatically measuring, analyzing, and visualizing the roundness parameter **R** (Takashimizu & Iiyoshi, 2016) of sedimentary particles from optical photographs, microscope images, and scanner images.
@@ -7,6 +9,27 @@ A suite of ImageJ macros and R scripts for semi-automatically measuring, analyzi
 **Version:** 2.0 (2026)  
 **Author:** TAKASHIMIZU, Yasuhiro (Laboratory of Geology, Faculty of Education, Niigata University)  
 **License:** MIT License
+
+---
+
+## Why R_Toolkit?
+
+**Measure how round particles are, from photographs. Anyone can do it, for free.**
+
+- **Everything is free.** The software it needs (Fiji, R, and RStudio) is also available free of charge. On-screen dialogs guide you, and no programming is required.
+- **A tested measure of roundness.** *R* correlates strongly with the visual roundness of Krumbein (1941): r = 0.937 for 81 particles (quadratic regression). This is comparable to Fourier and fractal methods (0.940 and 0.939), which are harder to apply (Takashimizu & Iiyoshi, 2016, Table 3). Measured again with v2.0, *R* gave r = 0.940, higher than circularity alone (0.841).
+- **Works for elongated particles.** Circularity falls when a particle is long, even if its outline is smooth and round. *R* corrects this by using the aspect ratio, as shown below.
+- **From measurement to statistics.** R_Toolkit does not stop at measuring. From the values of individual particles, it computes the mean, median, percentiles, and mode, and draws the distributions. Combined with sieve analysis, the statistics are weighted by the mass of each grain-size class.
+
+<img src="docs/images/R_concept.png" alt="Concept of the roundness parameter R. When the outline becomes rougher, both circularity and R fall. When a smooth shape becomes longer, circularity falls but R stays high." width="800">
+
+> For how the new measurement was made, its results, the limits of *R*, how *R* is calculated, and how its values should be read, see [docs/08_Formulas.md](docs/08_Formulas.md).
+
+### See the whole distribution, not just one value
+
+Roundness is a property of many particles, not of one. R_Graph turns the results into figures suited to reports and papers, saved as both PNG and PDF. **The PDF files are vector graphics: they stay sharp at any size, and you can freely edit their colors, lines, and text in software such as Adobe Illustrator.**
+
+<img src="docs/images/R_Graph_examples.png" alt="Four examples of R_Graph output: a histogram of R, a grain-size histogram divided by R, violin plots of R for each grain-size class, and a comparison of two samples by median R and median grain size." width="800">
 
 ---
 
