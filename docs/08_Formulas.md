@@ -40,7 +40,7 @@ The ratio of the major axis (Major) to the minor axis (Minor) of the ellipse tha
 
 ### Aspect Ratio Correction Factor (6th-degree polynomial)
 
-$$C_{AR} = 0.826261 + 0.337479\,AR - 0.335455\,AR^2 + 0.103642\,AR^3 - 0.0155562\,AR^4 + 0.00114582\,AR^5 - 0.0000330834\,AR^6$$
+$$C_{AR} = 0.826261 + 0.337479 AR - 0.335455 AR^2 + 0.103642 AR^3 - 0.0155562 AR^4 + 0.00114582 AR^5 - 0.0000330834 AR^6$$
 
 This 6th-degree polynomial corrects the underestimation of circularity for elongated particles.
 
@@ -102,9 +102,13 @@ The main statistics computed by R_Stat.R are defined here (see [04_R_Stat.md](04
 | R_skewness | Skewness (left-right bias of the distribution) |
 | R_kurtosis | Excess kurtosis (peakedness; 0 for a normal distribution) |
 
-Skewness and kurtosis are computed using the standardized value $z = (R - \text{R\_mean}) / \text{R\_sd}$.
+Skewness and kurtosis are computed using the standardized value `z = (R - R_mean) / R_sd`.
 
 $$\text{skewness} = \frac{1}{n}\sum z^3, \qquad \text{kurtosis} = \frac{1}{n}\sum z^4 - 3$$
+
+These are the formulas for the R_Eye path. In the R_Scale path, each particle is given a weight $w$:
+
+$$\text{skewness} = \frac{\sum w z^3}{\sum w}, \qquad \text{kurtosis} = \frac{\sum w z^4}{\sum w} - 3$$
 
 ---
 
@@ -137,7 +141,7 @@ $$Sk = \frac{\phi_{16} + \phi_{84} - 2\phi_{50}}{2(\phi_{84} - \phi_{16})} + \fr
 
 ### Kurtosis Kg (phi units)
 
-$$Kg = \frac{\phi_{95} - \phi_{5}}{2.44\,(\phi_{75} - \phi_{25})}$$
+$$Kg = \frac{\phi_{95} - \phi_{5}}{2.44 (\phi_{75} - \phi_{25})}$$
 
 ### Conversion to mm
 
