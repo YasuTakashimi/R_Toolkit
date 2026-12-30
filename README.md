@@ -4,8 +4,8 @@
 
 A suite of ImageJ macros and R scripts for semi-automatically measuring, analyzing, and visualizing the roundness parameter **R** (Takashimizu & Iiyoshi, 2016) of sedimentary particles from optical photographs, microscope images, and scanner images.
 
-**Version:** 2.0 (2026)
-**Author:** TAKASHIMIZU, Yasuhiro (Laboratory of Geology, Faculty of Education, Niigata University)
+**Version:** 2.0 (2026)  
+**Author:** TAKASHIMIZU, Yasuhiro (Laboratory of Geology, Faculty of Education, Niigata University)  
 **License:** MIT License
 
 ---
@@ -126,7 +126,7 @@ When publishing research that uses R_Toolkit, please cite the following paper:
 > *Progress in Earth and Planetary Science*, **3**, 2, pp. 1–16.
 > DOI: [10.1186/s40645-015-0078-x](https://doi.org/10.1186/s40645-015-0078-x)
 
-To cite the software itself, please use the Zenodo DOI.
+To cite the software itself, please use the Zenodo DOI.  
 DOI: [10.5281/zenodo.20316300](https://doi.org/10.5281/zenodo.20316300)
 
 ---
@@ -139,7 +139,7 @@ This software is released under the MIT License. See [LICENSE](LICENSE) for deta
 
 ## Acknowledgements
 
-The author carried out the scientific design of this software and decided which methods to adopt. AI (Claude, Anthropic) was used to assist with coding and documentation, and also to propose the binarization step for translucent particles, to run verification tests, and to find bugs and propose fixes. The author reviewed the results and also tested the macros on a Windows system.
+The author carried out the scientific design of this software and decided which methods to adopt. AI (Claude, Anthropic) was used to assist with coding and documentation, and also to propose the binarization step for translucent particles, to run verification tests, and to find bugs and propose fixes. The author reviewed the results and also tested the macros and the R scripts on a Windows system.
 
 ---
 

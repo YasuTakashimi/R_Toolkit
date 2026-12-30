@@ -60,7 +60,7 @@ The MIT License is a permissive license that lets anyone freely use, modify, and
 
 ## 3. AI Usage Disclosure
 
-The author carried out the scientific design of this software and decided which methods to adopt. AI (Claude, Anthropic) was used to assist with coding and documentation, and also to propose the binarization step for translucent particles, to run verification tests, and to find bugs and propose fixes. The author reviewed the results and also tested the macros on a Windows system.
+The author carried out the scientific design of this software and decided which methods to adopt. AI (Claude, Anthropic) was used to assist with coding and documentation, and also to propose the binarization step for translucent particles, to run verification tests, and to find bugs and propose fixes. The author reviewed the results and also tested the macros and the R scripts on a Windows system.
 
 ---
 

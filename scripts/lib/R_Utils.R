@@ -1,6 +1,6 @@
 # ========================================================================
 #
-# helpers_R_Lab.R
+# R_Utils.R
 #
 # Shared helper functions for the R_Toolkit (R_Stat.R / R_Graph.R).
 #
