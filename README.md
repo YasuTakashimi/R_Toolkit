@@ -126,8 +126,8 @@ When publishing research that uses R_Toolkit, please cite the following paper:
 > *Progress in Earth and Planetary Science*, **3**, 2, pp. 1–16.
 > DOI: [10.1186/s40645-015-0078-x](https://doi.org/10.1186/s40645-015-0078-x)
 
-To cite the software itself, please use the Zenodo DOI.  
-DOI: [10.5281/zenodo.20316300](https://doi.org/10.5281/zenodo.20316300)
+To cite the software itself, please use the Zenodo DOI below, which covers all versions, and state the version you used (e.g., v2.0).  
+DOI: [10.5281/zenodo.20316299](https://doi.org/10.5281/zenodo.20316299)
 
 ---
 

@@ -126,8 +126,8 @@ R_Toolkit を用いた研究を公表する際は，以下の論文を引用し�
 > *Progress in Earth and Planetary Science*, **3**, 2, pp. 1–16.
 > DOI: [10.1186/s40645-015-0078-x](https://doi.org/10.1186/s40645-015-0078-x)
 
-ソフトウェア本体の引用には，Zenodo の DOI をご利用ください．  
-DOI: [10.5281/zenodo.20316300](https://doi.org/10.5281/zenodo.20316300)
+ソフトウェア本体の引用には，次の Zenodo の DOI（全版共通）を使い，使用した版（例：v2.0）も書き添えてください．  
+DOI: [10.5281/zenodo.20316299](https://doi.org/10.5281/zenodo.20316299)
 
 ---
 
