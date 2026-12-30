@@ -25,11 +25,19 @@ A suite of ImageJ macros and R scripts for semi-automatically measuring, analyzi
 
 > For how the new measurement was made, its results, the limits of *R*, how *R* is calculated, and how its values should be read, see [docs/08_Formulas.md](docs/08_Formulas.md).
 
+### On-screen dialogs guide you
+
+The dialogs tell you what to do next. For each photograph, outline the label and the ruler to erase them, and the particles are then detected automatically (in R_Scale, you first calibrate the scale with the ruler).
+
+<img src="docs/images/R_Scale_workflow.png" alt="Steps in R_Scale. 1: take a photo. 2: follow the on-screen guide. 3: outline the ruler and click OK to erase it. 4: grains are detected." width="800">
+
 ### See the whole distribution, not just one value
 
 Roundness is a property of many particles, not of one. R_Graph turns the results into figures suited to reports and papers, saved as both PNG and PDF. **The PDF files are vector graphics: they stay sharp at any size, and you can freely edit their colors, lines, and text in software such as Adobe Illustrator.**
 
-<img src="docs/images/R_Graph_examples.png" alt="Four examples of R_Graph output: a histogram of R, a grain-size histogram divided by R, violin plots of R for each grain-size class, and a comparison of two samples by median R and median grain size." width="800">
+<img src="docs/images/R_Graph_H1.png" alt="Two examples of R_Graph output for measured sample H1: a histogram of R, and a grain-size histogram divided by R. Particles finer than 1 phi were sieved only, with no image analysis." width="800">
+
+> Results for a measured sample, H1. The gray part of the lower graph (finer than 1 phi) was sieved only, with no image analysis. R_Graph also draws *R* for each grain-size class and compares samples (see [docs/05_R_Graph.md](docs/05_R_Graph.md)).
 
 ---
 
@@ -110,8 +118,8 @@ Fiji is available free of charge at [https://fiji.sc](https://fiji.sc), R at [ht
 
 ### Verification status (v2.0, December 2026)
 
-- **Windows:** the two macros (in Fiji) and the R scripts (in RStudio, R_Scale path, one synthetic sample) were confirmed to work.
-- **Not yet checked on Windows:** the R scripts with the R_Eye path, with several samples, or with real data.
+- **Windows:** the two macros (in Fiji) and the R scripts (in RStudio, R_Scale path, one synthetic sample and one real sample) were confirmed to work.
+- **Not yet checked on Windows:** the R scripts with the R_Eye path or with several samples.
 - **macOS:** not tested.
 
 If you find a problem, please report it through [GitHub Issues](https://github.com/YasuTakashimi/R_Toolkit/issues).

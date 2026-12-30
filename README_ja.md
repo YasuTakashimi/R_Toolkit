@@ -25,11 +25,19 @@
 
 > 測り直しの方法と結果，*R* の限界，計算方法と値の読み方は，[docs/08_Formulas_ja.md](docs/08_Formulas_ja.md) をご覧ください．
 
+### 画面の案内に沿って進めます
+
+次にすることは，画面の案内が示します．写真ごとに，ラベルや定規を囲んで消すと，粒子が自動で検出されます（R_Scale では，その前に定規でスケールを較正します）．
+
+<img src="docs/images/R_Scale_workflow.png" alt="R_Scale の操作の流れ．1 写真を撮る．2 画面の案内を読む．3 定規を囲み，OK で消す．4 粒子が検出される．" width="800">
+
 ### 1つの値ではなく，分布で見る
 
 円磨度は，1粒ではなく，多数の粒子で語るものです．R_Graph は，結果を，報告書や論文に使いやすい図にします．図は PNG と PDF の両方で出力されます．**PDF はベクター形式なので，拡大しても粗くならず，色，線，文字を Adobe Illustrator などで自由に編集できます．**
 
-<img src="docs/images/R_Graph_examples.png" alt="R_Graph の出力例4つ．R のヒストグラム，R ごとに色分けした粒度のヒストグラム，粒径クラスごとの R のバイオリン図，R の中央値と粒径の中央値による2試料の比較．" width="800">
+<img src="docs/images/R_Graph_H1.png" alt="実試料 H1 の R_Graph の出力2つ．R のヒストグラムと，R ごとに色分けした粒度のヒストグラム．1φ より細粒な粒子は，篩分析だけで，画像解析はしていない．" width="800">
+
+> 実試料 H1 の結果です．下のグラフの灰色の部分（1φ より細粒）は，篩分析だけを行い，画像解析はしていません．粒径クラスごとの *R* の図や，試料どうしを比べる図も出力されます（[docs/05_R_Graph_ja.md](docs/05_R_Graph_ja.md)）．
 
 ---
 
@@ -110,8 +118,8 @@ Fiji は [https://fiji.sc](https://fiji.sc) から，R は [https://www.r-projec
 
 ### 動作確認の状況（v2.0，2026年12月）
 
-- **Windows：** 2つのマクロ（Fiji）と，R スクリプト（RStudio，R_Scale 経路，人工データ1試料）の動作を確かめました．
-- **Windows で未確認：** R スクリプトの R_Eye 経路，複数の試料，実データ．
+- **Windows：** 2つのマクロ（Fiji）と，R スクリプト（RStudio，R_Scale 経路，人工データ1試料と実試料1つ）の動作を確かめました．
+- **Windows で未確認：** R スクリプトの R_Eye 経路，複数の試料．
 - **macOS：** 確認していません．
 
 不具合を見つけた方は，[GitHub Issues](https://github.com/YasuTakashimi/R_Toolkit/issues) でお知らせください．
