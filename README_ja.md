@@ -85,6 +85,14 @@ ImageJ マクロが粒子ごとの R 値を CSV に書き出し，R_Stat.R が�
 
 Fiji は [https://fiji.sc](https://fiji.sc) から，R は [https://www.r-project.org](https://www.r-project.org)，RStudio は [https://posit.co](https://posit.co) から無償で入手できます．
 
+### 動作確認の状況（v2.0，2026年12月）
+
+- **Windows：** 2つのマクロ（Fiji）と，R スクリプト（RStudio，R_Scale 経路，人工データ1試料）の動作を確かめました．
+- **Windows で未確認：** R スクリプトの R_Eye 経路，複数の試料，実データ．
+- **macOS：** 確認していません．
+
+不具合を見つけた方は，[GitHub Issues](https://github.com/YasuTakashimi/R_Toolkit/issues) でお知らせください．
+
 ---
 
 ## クイックスタート（Quick Start）

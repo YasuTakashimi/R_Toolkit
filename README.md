@@ -85,6 +85,14 @@ The ImageJ macro writes per-particle R values to a CSV, R_Stat.R computes statis
 
 Fiji is available free of charge at [https://fiji.sc](https://fiji.sc), R at [https://www.r-project.org](https://www.r-project.org), and RStudio at [https://posit.co](https://posit.co).
 
+### Verification status (v2.0, December 2026)
+
+- **Windows:** the two macros (in Fiji) and the R scripts (in RStudio, R_Scale path, one synthetic sample) were confirmed to work.
+- **Not yet checked on Windows:** the R scripts with the R_Eye path, with several samples, or with real data.
+- **macOS:** not tested.
+
+If you find a problem, please report it through [GitHub Issues](https://github.com/YasuTakashimi/R_Toolkit/issues).
+
 ---
 
 ## Quick Start
