@@ -1,0 +1,82 @@
+# 引用・ライセンス・サポート
+
+*[English version here / 英語版はこちら](10_Citation_License.md)*
+*[← ドキュメント全体ガイドに戻る](00_README_ja.md)*
+
+このページでは，R_Toolkit の引用方法，ライセンス，サポート窓口をまとめます．
+
+---
+
+## 1. 引用（Citation）
+
+### 論文の引用
+
+R_Toolkit を用いた研究を公表する際は，円磨度 R の定義を提案した次の論文を引用してください．
+
+> Takashimizu, Y. & Iiyoshi, M., 2016,
+> New parameter of roundness *R*: circularity corrected by aspect ratio.
+> *Progress in Earth and Planetary Science*, **3**, 2, pp. 1–16.
+> DOI: [10.1186/s40645-015-0078-x](https://doi.org/10.1186/s40645-015-0078-x)
+
+### ソフトウェアの引用
+
+ソフトウェア本体を引用する場合は，Zenodo の DOI を使用してください．
+
+> DOI: [10.5281/zenodo.20316300](https://doi.org/10.5281/zenodo.20316300)
+
+---
+
+## 2. ライセンス（License）
+
+R_Toolkit は MIT License の下で公開されています．
+
+```
+MIT License
+
+Copyright (c) 2026 TAKASHIMIZU, Yasuhiro, Niigata University
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+MIT License は，著作権表示とライセンス文を残せば，自由に使用・改変・再配布できる寛容なライセンスです．
+
+---
+
+## 3. AI 使用の開示（AI Usage Disclosure）
+
+本ソフトウェアの科学的な設計と，方法の採否の判断は，作者が行いました．AI（Claude，Anthropic 社）は，コーディングと文書作成の支援のほか，半透明の粒子に対応する二値化の改善案，検証の実行，不具合の発見と修正案に使用しました．作者は，その結果を確認し，Windows でも動作を確かめました．
+
+---
+
+## 4. サポート・フィードバック（Support & Feedback）
+
+不具合の報告，質問，改善提案は，GitHub の Issue へお寄せください．
+
+→ [https://github.com/YasuTakashimi/R_Toolkit/issues](https://github.com/YasuTakashimi/R_Toolkit/issues)
+
+不具合を報告する際は，可能な範囲で次の情報を添えていただけると，対応がスムーズになります．
+
+- エラーメッセージ（あれば）
+- 問題を再現する手順
+- ImageJ/Fiji のバージョン，または R/RStudio のバージョン
+- サンプル画像や入力 CSV（可能であれば）
+
+---
+
+*ドキュメントの入口に戻る：[00_README_ja.md](00_README_ja.md)*
