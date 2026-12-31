@@ -1,7 +1,7 @@
 <h1>
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="docs/images/R_Toolkit_banner_dark.png">
-<img src="docs/images/R_Toolkit_banner.png" alt="R_Toolkit: from photographs to particle roundness" width="480">
+<img src="docs/images/R_Toolkit_banner.png" alt="R_Toolkit: roundness beyond circularity" width="816">
 </picture>
 </h1>
 
