@@ -1,6 +1,11 @@
 # R_Toolkit
 
-[![ImageJ Macro](https://img.shields.io/badge/ImageJ_Macro-1F5C4E)](scripts/) [![R](https://img.shields.io/badge/R-276DC3)](scripts/) [![Release](https://img.shields.io/github/v/release/YasuTakashimi/R_Toolkit?color=5F5F5F)](https://github.com/YasuTakashimi/R_Toolkit/releases) [![License: MIT](https://img.shields.io/badge/License-MIT-5F5F5F)](LICENSE) [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.20316299-0072B2)](https://doi.org/10.5281/zenodo.20316299) [![Paper](https://img.shields.io/badge/Paper-10.1186%2Fs40645--015--0078--x-1F5C4E)](https://doi.org/10.1186/s40645-015-0078-x)
+<h1>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/R_Toolkit_banner_dark.png">
+<img src="docs/images/R_Toolkit_banner.png" alt="R_Toolkit: from photographs to particle roundness" width="100%">
+</picture>
+</h1>
 
 *[English version here / 英語版はこちら](README.md)*
 
