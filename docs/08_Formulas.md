@@ -13,7 +13,7 @@ This page summarizes the definitions of terms used in R_Toolkit and the formulas
 
 | Term | Meaning |
 |---|---|
-| **R (roundness parameter)** | An indicator of particle roundness obtained by correcting circularity with aspect ratio. Its theoretical maximum is 0.913; closer to this means more rounded |
+| **R (roundness parameter)** | An indicator of particle roundness obtained by correcting circularity with aspect ratio. The practical upper limit is 0.913 (the maximum circularity obtained from test images); closer to this means more rounded |
 | **Circularity (C_I)** | A classical indicator of roundness. 1 for a perfect circle. For elongated particles it takes a lower (underestimated) value |
 | **Aspect ratio (AR)** | The ratio of the major to minor axis of the fitted ellipse (major / minor). Closer to 1 is more isotropic; larger is more elongated |
 | **Correction factor (C_AR)** | A factor for correcting the underestimation of circularity due to aspect ratio |
@@ -58,11 +58,11 @@ The term in parentheses, (0.913 − C_AR), depends only on the aspect ratio. Amo
 
 ### Image size and small variations in the values
 
-Even for a perfect circle, circularity does not reach 1 in a digital image. Takashimizu & Iiyoshi (2016) obtained a maximum of 0.913 with a test circle 100 pixels in diameter, and this value is used in the formula. The measured value varies slightly with the number of pixels and with how the pixels along the edge are arranged. In our tests, the circularity of a perfect circle was 0.897–0.912 at a diameter of 100 pixels and 0.899–0.903 at 500 pixels (ImageJ 1.47q, used in the 2016 paper, and 1.54g gave the same results). For the same reason, R can slightly exceed 0.913. Do not read much into differences of about 0.01 between individual particles; compare samples by the distribution or the median of many particles.
+Even for a perfect circle, circularity does not reach 1 in a digital image. Takashimizu & Iiyoshi (2016) measured a circle 100 pixels in diameter and ellipses made by compressing it (91 shapes in total), and obtained a maximum circularity of 0.913. This value is used in the formula. The measured value varies slightly with the number of pixels and with how the pixels along the edge are arranged. In our tests, the circularity of a perfect circle was 0.897–0.912 at a diameter of 100 pixels and 0.899–0.903 at 500 pixels (ImageJ 1.47q, used in the 2016 paper, and 1.54g gave the same results). For the same reason, R can slightly exceed 0.913. Do not read much into differences of about 0.01 between individual particles; compare samples by the distribution or the median of many particles.
 
 ### Comparison with Krumbein's roundness (December 2026)
 
-The particles in the visual chart of Krumbein (1941) (roundness 0.1–0.9, 9 particles each, 81 in total) were measured again with the binarization method of v2.0 and ImageJ 1.54g, using a new scan (300 dpi) separate from the one in the 2016 paper. Even the smallest particle has a minor axis of 160 pixels. All particles were used; none was excluded.
+The particles in the visual chart of Krumbein (1941) (roundness 0.1–0.9, 9 particles each, 81 in total) were measured again with the binarization method of v2.0 and ImageJ 1.54g, using the same images as in the 2016 paper (scanned at 600 dpi and reduced to 300 dpi). Even the smallest particle has a minor axis of 160 pixels. All particles were used; none was excluded.
 
 | Correlation with Krumbein's roundness | Circularity alone | R | R in the 2016 paper |
 |---|---|---|---|
@@ -166,7 +166,7 @@ For the R_Scale path, the grain size of each particle is computed in mm based on
 
 ## 6. Definition of the R Bins
 
-The R histogram bins are generated **starting from the theoretical maximum R_MAX = 0.913 and stepping down by the bin width**. This pushes the fractional bin to the low-R (angular) end and stabilizes statistics such as the mode (see Section 7 of [04_R_Stat.md](04_R_Stat.md)).
+The R histogram bins are generated **starting from R_MAX = 0.913, the maximum obtained from test images, and stepping down by the bin width**. This pushes the fractional bin to the low-R (angular) end and stabilizes statistics such as the mode (see Section 7 of [04_R_Stat.md](04_R_Stat.md)).
 
 ---
 

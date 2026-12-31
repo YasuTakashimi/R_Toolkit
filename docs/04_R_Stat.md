@@ -183,9 +183,9 @@ Output is saved to `output_R_Stat/` (differs by path).
 
 ## 7. Definition of the R Bins
 
-The R histogram bins are generated **starting from the theoretical maximum R_MAX = 0.913 and stepping down by the bin width**. That is, the boundaries decrease as 0.913, 0.913 − bin_width, 0.913 − 2 × bin_width, and so on.
+The R histogram bins are generated **starting from R_MAX = 0.913, the maximum obtained from test images, and stepping down by the bin width**. That is, the boundaries decrease as 0.913, 0.913 − bin_width, 0.913 − 2 × bin_width, and so on.
 
-There is a reason for this. The theoretical maximum of R is 0.913, so by **anchoring the upper edge of the bins at 0.913**, the most rounded particles always fall into the topmost bin. If bins were instead built upward from 0, a fractional bin would arise at the high-R end and shift statistics such as the mode. The design pushes the fractional bin to the low-R (angular) end.
+There is a reason for this. The value 0.913 is the maximum circularity obtained from test images and serves as the practical upper limit of R. By **anchoring the upper edge of the bins at 0.913**, the most rounded particles always fall into the topmost bin (values slightly above 0.913 are also counted there). If bins were instead built upward from 0, a fractional bin would arise at the high-R end and shift statistics such as the mode. The design pushes the fractional bin to the low-R (angular) end.
 
 > This principle is applied consistently in both the R_Stat.R histogram and the mode calculation (`weighted_mode_fn`).
 
