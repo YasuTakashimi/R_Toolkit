@@ -15,6 +15,9 @@
 #     - Stats_R_Eye_Summary.csv
 #     - Histogram_R_Eye_<sample>.csv            (one per sample, count-based)
 #
+#   Both sources:
+#     - Methods_R_Stat.txt  (settings and draft text for a paper)
+#
 #   A single run must be all one source; mixed input stops with an error.
 #
 # Author  : TAKASHIMIZU, Yasuhiro
@@ -35,9 +38,13 @@
 # Scientific design and adoption of methods by the author; AI also assisted with verification.
 #
 # Software : R (>= 4.0), RStudio
-# Version  : 2.0
+# Version  : 2.1
 # ------------------------------------------------------------
 # Version Control Note
+#   2027-01-01 (version 2.1):
+#     Methods_R_Stat.txt is written with the results: the settings of this
+#     run and a draft text for the Methods section of a paper (Block 5.1).
+#     The statistics are unchanged.
 #   2026-06-04:
 #     Block 3 SampleName cross-check (R_Scale data only) now STOPS
 #     instead of merely warning. Previously, a sample present in
@@ -1017,6 +1024,83 @@ if (data_source == "eye") {
 out_summary <- file.path(output_dir, summary_name)
 write.csv(summary_df, out_summary, row.names = FALSE)
 message(paste0("\nWritten: ", summary_name, "  (", nrow(summary_df), " sample(s))"))
+
+
+# ========== Block 5.1: Record for the Methods section ==========
+#
+# Methods_R_Stat.txt has two parts:
+#   [Record]     settings of this run and the number of particles per sample
+#   [Draft text] English text that can be edited and used in a paper
+# The text is built from the settings that were really used. Folder paths are
+# not recorded, because they can contain a user name.
+
+is_eye   <- data_source == "eye"
+r_ver    <- paste0(R.version$major, ".", R.version$minor)
+n_list   <- paste0("  ", summary_df$SampleName, ": ", summary_df$n_total)
+col_p50  <- if (is_eye) "R_p50" else "R_p50_particle"
+
+record <- c(
+  "Methods record of R_Toolkit (R_Stat)",
+  "",
+  "[Record]",
+  "Software              : R_Toolkit 2.1 (R_Stat.R)",
+  paste0("R                     : ", r_ver),
+  paste0("Date                  : ", run_ts),
+  paste0("Data source           : ", if (is_eye) "R_Eye (no sieve analysis)"
+                                    else "R_Scale (with sieve analysis)"),
+  paste0("Weighting             : ", if (is_eye) "none (each particle counts equally)"
+                                    else "mass of each sieve class / number of particles in the class"),
+  paste0("R bin width           : ", bin_width_R, " (bins are counted down from ", R_MAX, ")"),
+  paste0("Median and quartiles  : ", col_p50, " etc. from individual particles;"),
+  "                        columns with _bin from bin midpoints",
+  "Percentile method     : linear interpolation of the cumulative percentage;",
+  "                        can differ slightly from MEDIAN() in spreadsheets",
+  paste0("Standard deviation    : ", if (is_eye) "sample standard deviation (n - 1)"
+                                    else "mass-weighted, divided by the sum of weights"),
+  "Particles used for the statistics of R:",
+  n_list
+)
+
+if (is_eye) {
+  draft <- c(
+    "Statistics of R were calculated with R_Toolkit version 2.1 (R_Stat; Takashimizu,",
+    paste0("2026) in R ", r_ver, " (R Core Team). The mean, standard deviation, median and quartiles"),
+    "were obtained from the individual particles, without weighting. The median and",
+    "quartiles were determined by linear interpolation of the cumulative distribution."
+  )
+} else {
+  draft <- c(
+    "Statistics of R were calculated with R_Toolkit version 2.1 (R_Stat; Takashimizu,",
+    paste0("2026) in R ", r_ver, " (R Core Team). Each particle was weighted by the mass"),
+    "percentage of its sieve class divided by the number of particles measured in that",
+    "class. The mean, standard deviation, median and quartiles were obtained from the",
+    "weighted particles. The median and quartiles were determined by linear",
+    "interpolation of the weighted cumulative distribution. Sieve classes without",
+    "measured particles were not included in the statistics of R. Grain-size statistics",
+    "were calculated by the graphic method of Folk & Ward (1957)."
+  )
+}
+draft <- c(draft,
+  paste0("The mode was determined from a histogram with a bin width of ", bin_width_R, "."))
+
+refs <- c(
+  "Takashimizu, Y., 2026, R_Toolkit, Zenodo, https://doi.org/10.5281/zenodo.20316299",
+  "Takashimizu, Y. & Iiyoshi, M., 2016, Progress in Earth and Planetary Science,",
+  "  3, 2, https://doi.org/10.1186/s40645-015-0078-x",
+  if (!is_eye) "Folk, R. L. & Ward, W. C., 1957, Journal of Sedimentary Petrology, 27, 3-26.",
+  "For R itself, run citation() in R."
+)
+
+methods_name <- "Methods_R_Stat.txt"
+writeLines(c(record, "",
+             "[Draft text]  Check the text and edit it before use.",
+             "Set the roundness parameter R in italics, and keep the software R upright",
+             "(this text file cannot show italics).", "", draft, "",
+             "State in the text which median is reported (individual particles or bin midpoints).",
+             "For the measurement itself, use Methods_<sample>.txt written by R_Eye or R_Scale.",
+             "", "[References]", refs),
+           file.path(output_dir, methods_name))
+message(paste0("Written: ", methods_name))
 
 
 # ========== Block 6: Final Message ==========

@@ -3,7 +3,7 @@
 *[日本語版はこちら / Japanese version here](05_R_Graph_ja.md)*
 *[← Back to the overall guide](00_README.md)*
 
-R_Graph.R is an R script that reads the statistical data output by R_Stat.R and draws figures (histograms, violin plots, etc.) for roundness R and grain size.
+R_Graph.R is an R script that reads the statistical data output by R_Stat.R and draws figures (histograms, violin plots, etc.) for roundness *R* and grain size.
 
 ---
 
@@ -54,16 +54,20 @@ Normally, from_output is used. For the R_Eye path, only from_output is available
 
 ## 4. Output Figures
 
-The figures produced differ by path. R_Eye outputs only the R histogram (Fig3.1), while R_Scale outputs up to five types (Compare_R_mean only when there are two or more samples).
+The figures produced differ by path. R_Eye outputs only the *R* histogram (Fig3.1), while R_Scale outputs up to five types (Compare_R_mean only when there are two or more samples).
 
-### 4.1 Fig3.1 — R Histogram (both paths)
+### 4.1 Fig3.1 — *R* Histogram (both paths)
 
-A histogram showing the frequency distribution of R values. Vertical lines are drawn at positions such as the mode.
+A histogram showing the frequency distribution of *R* values. Vertical lines are drawn at positions such as the mode.
 
 - R_Scale: `<sample>_Fig3.1_R_histogram_R_Scale.png` / `.pdf` (sieve-weighted)
 - R_Eye: `<sample>_Fig3.1_R_histogram_R_Eye.png` / `.pdf` (count-based; Y axis is Frequency [%])
 
-> The median (Md) in the figure is obtained from bin midpoints in the R_Scale path and from the individual R values in the R_Eye path. The R_Scale value is lower than the particle-based median by about half the bin width (about 0.0125 for 0.025). See Section 5 of [04_R_Stat.md](04_R_Stat.md) for details.
+<img src="images/R_Eye_Kajikawa.png" alt="Example of an R histogram from the R_Eye path: 50 pieces of gravel from the Kajikawa River, mean 0.858." width="600">
+
+> An example from the R_Eye path: 50 pieces of gravel from the Kajikawa River, Niigata, Japan, measured from one photograph taken against the sky (see [01_Getting_Started.md](01_Getting_Started.md) for how it was taken). An example from the R_Scale path is shown in the [README](../README.md).
+
+> The median (Md) in the figure is obtained from bin midpoints in the R_Scale path and from the individual *R* values in the R_Eye path. The R_Scale value is lower than the particle-based median by about half the bin width (about 0.0125 for 0.025). See Section 5 of [04_R_Stat.md](04_R_Stat.md) for details.
 
 ### 4.2 Fig3.2 — Grain-size Histogram (R_Scale only)
 
@@ -71,21 +75,21 @@ A histogram of the grain-size distribution based on sieve analysis. The horizont
 
 `<sample>_Fig3.2_GrainSize_histogram_R_Scale.png` / `.pdf`
 
-### 4.3 Fig3.3 — R Distribution by Grain-size Class, Violin Plot (R_Scale only)
+### 4.3 Fig3.3 — *R* Distribution by Grain-size Class, Violin Plot (R_Scale only)
 
-Shows the distribution of R for each sieve class as a violin plot. You can see how roundness varies with grain size.
+Shows the distribution of *R* for each sieve class as a violin plot. You can see how roundness varies with grain size.
 
 `<sample>_Fig3.3_R_violin_by_grainsize_R_Scale.png` / `.pdf`
 
-### 4.4 Fig3.4 — Median R vs. Median Grain Size (R_Scale only)
+### 4.4 Fig3.4 — Median *R* vs. Median Grain Size (R_Scale only)
 
-Plots the relationship between the median R and the median grain size, with quartile (Q1–Q3) error bars. Multiple samples can be compared together. The median and quartiles of R are obtained from bin midpoints (see the note in 4.1).
+Plots the relationship between the median *R* and the median grain size, with quartile (Q1–Q3) error bars. Multiple samples can be compared together. The median and quartiles of *R* are obtained from bin midpoints (see the note in 4.1).
 
 `<sample(s)>_Fig3.4_R_vs_GrainSize_quartiles_R_Scale.png` / `.pdf`
 
 ### 4.5 Compare_R_mean — Sample Comparison (R_Scale only)
 
-A figure comparing the weighted mean R across all samples. It is produced only when there are two or more samples.
+A figure comparing the weighted mean *R* across all samples. It is produced only when there are two or more samples.
 
 `Compare_R_mean.png` / `.pdf`
 

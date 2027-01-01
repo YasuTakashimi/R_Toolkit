@@ -23,9 +23,24 @@
 // Scientific design and adoption of methods by the author; AI also assisted with verification.
 //
 // Software : Fiji (ImageJ 2.x), Java 21
-// Version  : 2.0
+// Version  : 2.1
 // ------------------------------------------------------------
 // Version Control Note
+//   2027-01-01 (version 2.1: grain type, record for the Methods section):
+//     1. Grain type. The new screen "Grain Type" selects the threshold used
+//        by binarizeGrains(). "Standard" is the v2.0 threshold, unchanged.
+//        "Opaque grains only" uses the Otsu level, so that dark parts of an
+//        uneven background (such as clouds) are not detected as grains.
+//     2. Methods_<sample>.txt. The settings and the counts of every image are
+//        saved with the results, followed by a draft text for the Methods
+//        section of a paper.
+//     3. A pending sample always keeps the grain type it was started with.
+//     4. Every per-image screen shows "Image 4 of 15" and the file name.
+//     5. Particle_R_Summary.csv: the detected and excluded counts of a sample
+//        that is resumed now include the images accepted in earlier runs.
+//     6. The sieve_phi field is empty for every image, so that the value of the
+//        previous image cannot be accepted by mistake.
+//     With "Standard", measurements are identical to v2.0.
 //   2026-12-30 (calibration compared with the previous image):
 //     The Confirm Calibration screen now also shows the px/mm of the
 //     previous image and the difference in percent, so a wrong line is
@@ -131,6 +146,21 @@
 //     the two fixes are complementary -- declared-empty images skip the
 //     fill entirely, while analyzed images now fill with the paper gray.
 // ============================================================
+
+// ---- Global variables (can be changed inside functions) ----
+// opaqueGrains   : 0 = standard threshold (translucent grains may be included)
+//                  1 = Otsu threshold     (opaque grains only)
+// imageRecords   : one line per image of the current sample; written to
+//                  Methods_<sample>.txt (see recordImage)
+// lastCut, lastOtsu, lastBackground : gray levels used for the latest image
+var toolName       = "R_Scale";
+var toolVersion    = "2.1";
+var opaqueGrains   = 0;
+var imageRecords   = "";
+var lastCut        = 0;
+var lastOtsu       = 0;
+var lastBackground = 0;
+
 
 // ========== Block 0: Splash screen ==========
 
@@ -495,6 +525,26 @@ if (nSelected == 0) {
 
 }  // end while (selectionAccepted == 0)
 
+// Block 1.45: Grain type (selects the threshold used by binarizeGrains)
+Dialog.create("Grain Type");
+Dialog.addMessage("Select the setting that fits your photographs.");
+Dialog.addRadioButtonGroup("",
+    newArray("Standard - for most photographs, including those of opaque grains",
+             "Opaque grains only - for an uneven background, such as a cloudy sky"),
+    2, 1, "Standard - for most photographs, including those of opaque grains");
+Dialog.addMessage(
+    "If in doubt, choose Standard.\n \n" +
+    "Choose 'Opaque grains only' if dark parts of the background (such as\n" +
+    "clouds) are detected as grains. Do not choose it if the photographs\n" +
+    "include translucent grains (e.g. quartz): their bright rims can be\n" +
+    "classified as background, and R can be underestimated.\n \n" +
+    "Use the same setting for all samples that you compare.");
+Dialog.show();
+if (startsWith(Dialog.getRadioButton(), "Opaque")) opaqueGrains = 1;
+print("Grain type: " + grainTypeName(opaqueGrains));
+// runGrainType keeps the choice while a pending sample uses its own setting.
+runGrainType = opaqueGrains;
+
 // Block 1.5: Re-analysis mode
 // Shown only when at least one selected sample has previous output.
 anyPrevSelected = 0;
@@ -815,27 +865,37 @@ for (s = 0; s < nSelected; s++) {
         }
         print("  Deferred images to re-analyze: " + pNumDeferred);
 
+        // --- Keep the grain type this sample was started with ---
+        // One sample must be measured with one threshold. Samples started
+        // with v2.0 have no Methods file and always used the standard one.
+        opaqueGrains = loadMethods(layerLabel);
+        print("  Grain type of this sample: " + grainTypeName(opaqueGrains));
+        if (opaqueGrains != runGrainType) {
+            showMessage("Grain Type",
+                "Sample: " + layerLabel + "\n \n" +
+                "This sample was started with the setting\n" +
+                "'" + grainTypeName(opaqueGrains) + "'.\n" +
+                "The same setting is used for its remaining images.");
+        }
+
         // --- Recover layer counters from the existing CSV (accepted data) ---
         // The Summary.csv row was not written for a pending sample, so counters
-        // must be rebuilt from the accepted rows. We count detected/valid and
-        // reconstruct exclusions by re-reading per-row R / major values is not
-        // feasible from the CSV alone; instead we recount from scratch by
-        // tallying after re-analysis. Here we initialize from accepted rows:
-        //   detected = number of data rows (one row per detected particle)
-        //   valid    = same as detected (only valid particles are written)
-        // Excluded counts are NOT stored per-row in a recoverable form, so the
-        // final Summary reflects valid particles accurately; excluded tallies
-        // restart from the re-analyzed images only. (Excluded counts are
-        // informational; valid-particle data drives all downstream stats.)
+        // are rebuilt here.
+        // Valid    : number of accepted rows (one row per particle).
+        // Excluded : taken from the image records in Methods_<sample>.txt
+        //            (columns 6 and 7, see recordImage). Samples started with
+        //            v2.0 have no records, so their earlier exclusions cannot
+        //            be included.
         acceptedCsv   = File.openAsString(layerCSVPath);
         acceptedLines = split(acceptedCsv, "\n");
         layerTotalValid = 0;
         for (al = 1; al < acceptedLines.length; al++) {
             if (acceptedLines[al] != "") layerTotalValid++;
         }
-        layerTotalDetected      = layerTotalValid;
-        layerExcludedMajorCount = 0;
-        layerExcludedARCount    = 0;
+        layerExcludedMajorCount = sumRecords(6);
+        layerExcludedARCount    = sumRecords(7);
+        layerTotalDetected      = layerTotalValid +
+            layerExcludedMajorCount + layerExcludedARCount;
         print("  Accepted particles carried over: " + layerTotalValid);
 
         // Representative scale: read from existing Summary if present, else
@@ -850,8 +910,7 @@ for (s = 0; s < nSelected; s++) {
         pAllResolved = 1;  // becomes 0 if the user defers any image again
         pStillDeferred = "";  // re-collected marker contents (images deferred again)
 
-        // pSievePhi carries over between images within the same sample,
-        // matching the main flow (Block 4) where the previous value is the default.
+        // pSievePhi is set from the dialog for each image (empty field at first).
         pSievePhi     = 0;
         pLastRefChoice = lastRefChoice;   // inherit last-used reference length
         pLastRefOtherStr = "";
@@ -878,7 +937,7 @@ for (s = 0; s < nSelected; s++) {
 
             // ---- [P1] Sieve phi (sieveMode == 1 only) ----
             // Identical to the main flow (Block 4): same dialog title/body,
-            // previous value carried as default, confirmation dialog with class bounds.
+            // empty field at first, confirmation dialog with class bounds.
             if (sieveMode == 1) {
                 pSievePhiOK = 0;
                 while (pSievePhiOK == 0) {
@@ -888,9 +947,9 @@ for (s = 0; s < nSelected; s++) {
                         "From which sieve were the particles in this image collected?\n" +
                         "Enter the phi value of the sieve (fine-grained end = sieve_phi):\n" +
                         "(e.g. -3.00, 0.00, 2.50)");
-                    Dialog.addNumber("sieve_phi", pSievePhi);
+                    Dialog.addString("sieve_phi", "", 8);
                     Dialog.show();
-                    pSievePhi = Dialog.getNumber();
+                    pSievePhi = readPhi(Dialog.getString());
 
                     pSievePhiStr = d2s(pSievePhi, 6);
                     if (indexOf(pSievePhiStr, "NaN") >= 0 ||
@@ -906,7 +965,7 @@ for (s = 0; s < nSelected; s++) {
                     pSieveMid   = pSievePhi - sieveInterval / 2;
                     Dialog.create("Confirm Sieve Class - " + pFname);
                     Dialog.addMessage(
-                        "Image           : " + pFname + "\n\n" +
+                        pImgHeader + "\n\n" +
                         "Grain-size class: " + d2s(pSieveLower, 2) + " phi  to  " +
                                                d2s(pSievePhi, 2)   + " phi\n" +
                         "Median grain size in this bin: " + d2s(pSieveMid, 2) + " phi\n\n" +
@@ -1005,7 +1064,8 @@ for (s = 0; s < nSelected; s++) {
 
                     if (selectionType() != 5) {
                         Dialog.create("No Line Detected");
-                        Dialog.addMessage("No straight line was detected.\n" +
+                        Dialog.addMessage(pImgHeader + "\n\n" +
+                            "No straight line was detected.\n" +
                                           "Please choose an action:");
                         Dialog.addRadioButtonGroup("",
                             newArray("Retry - draw the line again",
@@ -1027,6 +1087,7 @@ for (s = 0; s < nSelected; s++) {
 
                     Dialog.create("Confirm Calibration");
                     Dialog.addMessage(
+                        pImgHeader + "\n\n" +
                         ">> " + pRefMm + " mm = " + d2s(pPxLen, 1) + " px\n" +
                         d2s(pPxPerMm, 3) + " px/mm\n" +
                         compareScaleText(pPxPerMm, prevPxPerMm, prevScaleFile) +
@@ -1116,7 +1177,8 @@ for (s = 0; s < nSelected; s++) {
                     pSelCount++;
                     print("    [Partial] Filled selection " + pSelCount);
                     Dialog.create("Continue?");
-                    Dialog.addMessage("Finish object exclusion and proceed to analysis?");
+                    Dialog.addMessage(pImgHeader + "\n\n" +
+                        "Finish object exclusion and proceed to analysis?");
                     Dialog.addRadioButtonGroup("",
                         newArray("Yes - proceed to analysis",
                                  "No - select another object",
@@ -1149,7 +1211,7 @@ for (s = 0; s < nSelected; s++) {
                         }
                     }
                 } else {
-                    if (getBoolean("No selection detected.\n\n" +
+                    if (getBoolean(pImgHeader + "\n\n" + "No selection detected.\n\n" +
                         "Finish object exclusion and proceed to analysis?")) {
                         pSelDone = 1;
                     }
@@ -1255,6 +1317,7 @@ for (s = 0; s < nSelected; s++) {
             layerTotalValid         += pValid;
             layerExcludedMajorCount += pExclMaj;
             layerExcludedARCount    += pExclAR;
+            recordImage(pFname, pN, pValid, pExclMaj, pExclAR, scaleRecord(pSievePhi, pPxPerMm));
             print("    [Partial] Valid: " + pValid +
                   ", Excl major<100: " + pExclMaj +
                   ", Excl AR>10: " + pExclAR);
@@ -1315,6 +1378,9 @@ for (s = 0; s < nSelected; s++) {
                 layerExcludedMajorCount + "|" + layerExcludedARCount + "\n";
         }
 
+        writeMethods(layerLabel, reshootDone);
+        opaqueGrains = runGrainType;   // back to the setting of this run
+
         // Skip the normal full-folder while loop for this sample.
         continue;
     }  // end if (pendingActive == 1)  -- Block 4P
@@ -1332,8 +1398,8 @@ for (s = 0; s < nSelected; s++) {
     // sievePhi is reset to 0 at the start of each sample.
     // The actual input dialog runs per image in Block 4 (after the image is opened),
     // so the user can see the image and filename before entering the value.
-    // Within a sample, the last entered value carries over as the default
-    // for the next image (useful when consecutive images share the same sieve).
+    // The field is empty for every image, so that a value left over from the
+    // previous image cannot be accepted by mistake.
     sievePhi = 0;
 
     // Create layer output folder for PNG
@@ -1363,6 +1429,8 @@ for (s = 0; s < nSelected; s++) {
             "D_arith_mm,D_geo_mm,D_Feret_min_mm,D_Feret_max_mm," +
             "Circ_I,AR_I,R");
     }
+
+    imageRecords = "";   // new pass: start the image records again
 
     // Layer-level statistics
     layerTotalDetected = 0;
@@ -1469,8 +1537,8 @@ for (s = 0; s < nSelected; s++) {
         // ========== Block 4 (sieve_phi): Per-image sieve class input ==========
         // Runs after the image is open so the user can see it on screen.
         // The filename is shown in the dialog title and body to prevent entry errors.
-        // sievePhi carries over from the previous image as the default value;
-        // the user only needs to change it when a different sieve applies.
+        // The field is always empty at first: a value left over from the previous
+        // image could be accepted by mistake.
         if (sieveMode == 1) {
             sievePhiOK = 0;
             while (sievePhiOK == 0) {
@@ -1480,9 +1548,9 @@ for (s = 0; s < nSelected; s++) {
                     "From which sieve were the particles in this image collected?\n" +
                     "Enter the phi value of the sieve (fine-grained end = sieve_phi):\n" +
                     "(e.g. -3.00, 0.00, 2.50)");
-                Dialog.addNumber("sieve_phi", sievePhi);
+                Dialog.addString("sieve_phi", "", 8);
                 Dialog.show();
-                sievePhi = Dialog.getNumber();
+                sievePhi = readPhi(Dialog.getString());
 
                 // Validate: must be a finite number.
                 // d2s() converts NaN/Infinity to string for reliable detection
@@ -1502,7 +1570,7 @@ for (s = 0; s < nSelected; s++) {
                 sieveMid   = sievePhi - sieveInterval / 2;
                 Dialog.create("Confirm Sieve Class - " + fname);
                 Dialog.addMessage(
-                    "Image           : " + fname + "\n\n" +
+                    imgHeader + "\n\n" +
                     "Grain-size class: " + d2s(sieveLower, 2) + " phi  to  " +
                                            d2s(sievePhi, 2)   + " phi\n" +
                     "Median grain size in this bin: " + d2s(sieveMid, 2)   + " phi\n\n" +
@@ -1631,7 +1699,8 @@ for (s = 0; s < nSelected; s++) {
                 if (selectionType() != 5) {
                     // No line drawn -> ask whether to retry or change reference length
                     Dialog.create("No Line Detected");
-                    Dialog.addMessage("No straight line was detected.\n" +
+                    Dialog.addMessage(imgHeader + "\n\n" +
+                        "No straight line was detected.\n" +
                                       "Please choose an action:");
                     Dialog.addRadioButtonGroup("",
                         newArray("Retry - draw the line again",
@@ -1663,6 +1732,7 @@ for (s = 0; s < nSelected; s++) {
                 Dialog.create("Confirm Calibration");
                 // 100 px threshold is shown explicitly as it is the exclusion criterion in the paper.
                 Dialog.addMessage(
+                    imgHeader + "\n\n" +
                     ">> " + refLengthMm + " mm = " + d2s(pixelLength, 1) + " px\n" +
                     d2s(pxPerMm, 3) + " px/mm\n" +
                     compareScaleText(pxPerMm, prevPxPerMm, prevScaleFile) +
@@ -1813,7 +1883,8 @@ for (s = 0; s < nSelected; s++) {
 
                 // Pattern A: 3-choice dialog (Redo available after fill)
                 Dialog.create("Continue?");
-                Dialog.addMessage("Finish object exclusion and proceed to binarization?");
+                Dialog.addMessage(imgHeader + "\n\n" +
+                    "Finish object exclusion and proceed to binarization?");
                 Dialog.addRadioButtonGroup("",
                     newArray("Yes - proceed to binarization",
                              "No - select another object",
@@ -1868,7 +1939,7 @@ for (s = 0; s < nSelected; s++) {
             } else {
                 // Pattern B: No selection (type == -1) -> ask proceed or continue
                 // getBoolean produces a Yes/No dialog with no Cancel button.
-                if (getBoolean("No selection detected.\n\nFinish object exclusion and proceed to binarization?")) {
+                if (getBoolean(imgHeader + "\n\n" + "No selection detected.\n\nFinish object exclusion and proceed to binarization?")) {
                     selectionDone = 1;
                 }
                 // "No" -> selectionDone remains 0 -> loop continues
@@ -2032,6 +2103,8 @@ for (s = 0; s < nSelected; s++) {
         }
 
         print("    Valid: " + validInFile + " particles");
+        recordImage(fname, n, validInFile, imgExcludedMajor, imgExcludedAR,
+                    scaleRecord(sievePhi, pxPerMm));
 
         // Per-image breakdown of excluded particles (major<100, AR>10).
         // Shown with both count and percentage of detected particles.
@@ -2535,23 +2608,26 @@ for (s = 0; s < nSelected; s++) {
                         print("    [Re-analysis] Old data removed for: " + imgFname);
 
                         open(imgReanalysisPath);
+                        reHeader = "Flagged image " + imgCounter + " of " + nFlagged +
+                                   "   (Sample: " + layerLabel + ")\n" +
+                                   "File: " + imgFname;
 
                         // ---- [1a] Sieve phi (sieveMode == 1 only) ----
                         // Identical to main flow (Block 4): same title/body,
-                        // previous value as default, confirmation dialog with class bounds.
+                        // empty field at first, confirmation dialog with class bounds.
                         if (sieveMode == 1) {
                             sievePhiOK_r = 0;
-                            sievePhiNew  = sievePhi;  // carry over previous value as default
+                            sievePhiNew  = 0;  // set from the dialog below
                             while (sievePhiOK_r == 0) {
                                 Dialog.create("Sieve Class - " + imgFname);
                                 Dialog.addMessage(
-                                    "Image: " + imgFname + "\n\n" +
+                                    reHeader + "\n\n" +
                                     "From which sieve were the particles in this image collected?\n" +
                                     "Enter the phi value of the sieve (fine-grained end = sieve_phi):\n" +
                                     "(e.g. -3.00, 0.00, 2.50)");
-                                Dialog.addNumber("sieve_phi", sievePhiNew);
+                                Dialog.addString("sieve_phi", "", 8);
                                 Dialog.show();
-                                sievePhiNew = Dialog.getNumber();
+                                sievePhiNew = readPhi(Dialog.getString());
 
                                 sievePhiStr_r = d2s(sievePhiNew, 6);
                                 if (indexOf(sievePhiStr_r, "NaN") >= 0 ||
@@ -2559,7 +2635,7 @@ for (s = 0; s < nSelected; s++) {
                                     showMessage("Invalid Input",
                                         "Please enter a valid number for phi.\n" +
                                         "(e.g. -3.00, 0.00, 2.50)");
-                                    sievePhiNew = sievePhi;
+                                    sievePhiNew = 0;
                                     continue;
                                 }
 
@@ -2567,7 +2643,7 @@ for (s = 0; s < nSelected; s++) {
                                 sieveMid_r   = sievePhiNew - sieveInterval / 2;
                                 Dialog.create("Confirm Sieve Class - " + imgFname);
                                 Dialog.addMessage(
-                                    "Image           : " + imgFname + "\n\n" +
+                                    reHeader + "\n\n" +
                                     "Grain-size class: " + d2s(sieveLower_r, 2) + " phi  to  " +
                                                            d2s(sievePhiNew, 2)   + " phi\n" +
                                     "Median grain size in this bin: " + d2s(sieveMid_r, 2) + " phi\n\n" +
@@ -2597,6 +2673,7 @@ for (s = 0; s < nSelected; s++) {
 
                             Dialog.create("Scale Calibration - " + imgFname);
                             Dialog.addMessage(
+                                reHeader + "\n\n" +
                                 "Check the image and select the reference length of the scale bar:");
                             Dialog.addRadioButtonGroup("Reference length",
                                 newArray("15 cm","12 cm","10 cm",
@@ -2671,11 +2748,12 @@ for (s = 0; s < nSelected; s++) {
                                     "   (To change reference length: click OK without\n" +
                                     "    drawing, then select Change reference length.)\n\n" +
                                     "*** WARNING: Cancel/Escape terminates the macro. ***\n\n" +
-                                    "Image: " + imgFname);
+                                    reHeader);
 
                                 if (selectionType() != 5) {
                                     Dialog.create("No Line Detected");
                                     Dialog.addMessage(
+                                        reHeader + "\n\n" +
                                         "No straight line was detected.\n" +
                                         "Please choose an action:");
                                     Dialog.addRadioButtonGroup("",
@@ -2701,6 +2779,7 @@ for (s = 0; s < nSelected; s++) {
 
                                 Dialog.create("Confirm Calibration");
                                 Dialog.addMessage(
+                                    reHeader + "\n\n" +
                                     ">> " + refLengthMm_r + " mm = " +
                                     d2s(pixelLength_r, 1) + " px\n" +
                                     d2s(pxPerMm_r, 3) + " px/mm\n" +
@@ -2816,7 +2895,7 @@ for (s = 0; s < nSelected; s++) {
                             waitForUser(
                                 "Remove Label and Scale Bar  -  " + imgFname +
                                 "  ***  Do NOT click Cancel  ***",
-                                removalMessage("File: " + imgFname));
+                                removalMessage(reHeader));
 
                             type_r = selectionType();
                             // Valid types: 0=Rectangle, 2=Polygon, 3=Freehand.
@@ -2852,6 +2931,7 @@ for (s = 0; s < nSelected; s++) {
                                 // Pattern A: 3-choice dialog (Redo available after fill)
                                 Dialog.create("Continue?");
                                 Dialog.addMessage(
+                                    reHeader + "\n\n" +
                                     "Finish object exclusion and proceed to analysis?");
                                 Dialog.addRadioButtonGroup("",
                                     newArray("Yes - proceed to analysis",
@@ -2895,7 +2975,7 @@ for (s = 0; s < nSelected; s++) {
                             } else {
                                 // Pattern B: No selection (type == -1)
                                 // getBoolean: Yes/No dialog with no Cancel button.
-                                if (getBoolean("No selection detected.\n\n" +
+                                if (getBoolean(reHeader + "\n\n" + "No selection detected.\n\n" +
                                     "Finish object exclusion and proceed to analysis?")) {
                                     selectionDone_r = 1;
                                 }
@@ -3025,6 +3105,8 @@ for (s = 0; s < nSelected; s++) {
                         layerExcludedMajorCount += exclMajorNew;
                         layerExcludedARCount    += exclARNew;
 
+                        recordImage(imgFname, nNew, validNew, exclMajorNew, exclARNew,
+                                    scaleRecord(sievePhiNew, pxPerMm_r));
                         print("    [Re-analysis] Valid: " + validNew +
                               "  (excl major<100: " + exclMajorNew +
                               ",  excl AR>10: "     + exclARNew + ")");
@@ -3163,6 +3245,9 @@ for (s = 0; s < nSelected; s++) {
     fullLog = getInfo("log");
     folderLogText = substring(fullLog, layerLogStart, lengthOf(fullLog));
     File.saveString(folderLogText, logFilePath);
+
+    // Settings and counts for the Methods section (1 = complete, 2 = deferred).
+    if (reshootDone > 0) writeMethods(layerLabel, reshootDone);
 
     // ----- Block 8.3: Accumulate summary row -----
     // Accumulate into summaryNewRows only when reshootDone == 1 (normal completion).
@@ -3544,6 +3629,10 @@ function deleteVersionOutput(versionName, sep) {
     if (File.exists(csvPath)) {
         File.delete(csvPath);
     }
+    methodsPath = outputDir + "Methods_" + versionName + ".txt";
+    if (File.exists(methodsPath)) {
+        File.delete(methodsPath);
+    }
 }
 
 
@@ -3627,6 +3716,7 @@ function deferImages(versionName, imageNames, sep) {
         oneName = replace(oneName, " +$", "");
         if (oneName != "") {
             removeImageRowsFromCSV(versionName, oneName);
+            dropImageRecord(oneName);
             deleteImagePNG(versionName, oneName, sep);
             addPendingImage(versionName, oneName, sep);
             print("    Deferred image '" + oneName +
@@ -3649,6 +3739,242 @@ function clearPendingMarker(versionName, sep) {
         File.delete(markerPath);
     }
 }
+
+// ============================================================
+// Record for the Methods section (Methods_<sample>.txt)
+// ============================================================
+// The file has three parts:
+//   [Record] settings and totals of the sample
+//   [Images] one line per image
+//   [Draft text] English text that can be edited and used in a paper
+// The text is built from the values that were really used, so that it always
+// agrees with the analysis. Folder paths are not recorded, because they can
+// contain a user name.
+
+// Name of a grain type (0 = standard, 1 = opaque grains only).
+function grainTypeName(opaque) {
+    if (opaque == 1) return "Opaque grains only";
+    return "Standard";
+}
+
+// Removes the record of one image. File names never contain a comma.
+function dropImageRecord(fileName) {
+    recLines = split(imageRecords, "\n");
+    kept = "";
+    for (rl = 0; rl < recLines.length; rl++) {
+        if (recLines[rl] != "" && startsWith(recLines[rl], fileName + ",") == 0) {
+            kept = kept + recLines[rl] + "\n";
+        }
+    }
+    imageRecords = kept;
+}
+
+// Adds the record of one image. An older record of the same image is replaced,
+// so an image that is analyzed again is counted once.
+//   extra : additional columns, starting with a comma ("" if none)
+function recordImage(fileName, detected, valid, exclMajor, exclAR, extra) {
+    dropImageRecord(fileName);
+    imageRecords = imageRecords + fileName + "," +
+        lastCut + "," + lastOtsu + "," + lastBackground + "," +
+        detected + "," + valid + "," + exclMajor + "," + exclAR + extra + "\n";
+}
+
+// ------------------------------------------------------------
+// readPhi(phiText)
+//   Converts the text typed for sieve_phi into a number.
+//   phiText : text from the dialog, e.g. "-1.0"
+//   Returns NaN if the field is empty or is not a plain number, so that the
+//   caller shows "Invalid Input" and asks again.
+// ------------------------------------------------------------
+function readPhi(phiText) {
+    phiText = replace(phiText, " ", "");
+    if (matches(phiText, "[-+]?([0-9]+[.]?[0-9]*|[.][0-9]+)")) {
+        return parseFloat(phiText);
+    }
+    return NaN;
+}
+
+// Additional columns of R_Scale: sieve class (phi) and scale (px per mm).
+// The sieve class is NA when no sieve analysis is used.
+function scaleRecord(phi, scale) {
+    if (sieveMode == 1) return "," + d2s(phi, 2) + "," + d2s(scale, 4);
+    return ",NA," + d2s(scale, 4);
+}
+
+// Reads Methods_<sample>.txt of a pending sample: restores imageRecords and
+// returns the grain type used so far. Returns 0 (standard) without a file.
+function loadMethods(versionName) {
+    imageRecords = "";
+    savedType    = 0;
+    methodsPath  = outputDir + "Methods_" + versionName + ".txt";
+    if (File.exists(methodsPath)) {
+        metLines = split(File.openAsString(methodsPath), "\n");
+        inImages = 0;
+        for (ml = 0; ml < metLines.length; ml++) {
+            oneLine = replace(metLines[ml], "\r", "");
+            if (startsWith(oneLine, "Grain type") &&
+                indexOf(oneLine, "Opaque") >= 0) savedType = 1;
+            if (startsWith(oneLine, "[")) inImages = 0;
+            if (inImages == 1 && indexOf(oneLine, ",") > 0) {
+                imageRecords = imageRecords + oneLine + "\n";
+            }
+            // The header line is skipped: reading starts on the next line.
+            if (startsWith(oneLine, "FileName,")) inImages = 1;
+        }
+    }
+    return savedType;
+}
+
+// Adds up one column of the image records.
+//   column : 4 = detected, 5 = valid, 6 = excluded (major), 7 = excluded (AR)
+function sumRecords(column) {
+    total    = 0;
+    recLines = split(imageRecords, "\n");
+    for (rl = 0; rl < recLines.length; rl++) {
+        if (recLines[rl] != "") {
+            col   = split(recLines[rl], ",");
+            total = total + parseInt(col[column]);
+        }
+    }
+    return total;
+}
+
+// Writes Methods_<sample>.txt.
+//   status : 1 = complete, 2 = some images are still to be re-photographed
+function writeMethods(versionName, status) {
+    // Totals over all images
+    nImg = 0; sumDet = 0; sumVal = 0; sumMaj = 0; sumAR = 0;
+    minCut = 256; maxCut = -1; minScale = 1e30; maxScale = -1;
+    recLines = split(imageRecords, "\n");
+    for (rl = 0; rl < recLines.length; rl++) {
+        if (recLines[rl] != "") {
+            col = split(recLines[rl], ",");
+            nImg++;
+            minCut = minOf(minCut, parseInt(col[1]));
+            maxCut = maxOf(maxCut, parseInt(col[1]));
+            sumDet += parseInt(col[4]);
+            sumVal += parseInt(col[5]);
+            sumMaj += parseInt(col[6]);
+            sumAR  += parseInt(col[7]);
+            if (col.length > 9) {
+                minScale = minOf(minScale, parseFloat(col[9]));
+                maxScale = maxOf(maxScale, parseFloat(col[9]));
+            }
+        }
+    }
+
+    // Particles in the CSV file: the number that is used for the statistics
+    nCsv = 0;
+    csvPath = outputDir + "Particle_R_" + versionName + ".csv";
+    if (File.exists(csvPath)) {
+        csvRows = split(File.openAsString(csvPath), "\n");
+        for (cr = 1; cr < csvRows.length; cr++) {
+            if (indexOf(csvRows[cr], ",") > 0) nCsv++;
+        }
+    }
+
+    // Date
+    getDateAndTime(mYear, mMonth, mDow, mDay, mHour, mMin, mSec, mMsec);
+    mMonth++;
+    mmStr = d2s(mMonth, 0); if (mMonth < 10) mmStr = "0" + mmStr;
+    ddStr = d2s(mDay, 0);   if (mDay   < 10) ddStr = "0" + ddStr;
+
+    // Wording of the threshold
+    if (opaqueGrains == 1) {
+        thrName = "Otsu level";
+        thrText = "Images were binarized at the Otsu threshold (Otsu, 1979)\n" +
+                  "and smoothed with a 3 x 3 median filter.";
+    } else {
+        thrName = "midpoint of the Otsu level and the background gray level";
+        thrText = "Images were binarized at the midpoint between the Otsu threshold\n" +
+                  "(Otsu, 1979) and the gray level of the background, and smoothed with a\n" +
+                  "3 x 3 median filter.";
+    }
+    thrRange = "";
+    if (nImg > 0) {
+        thrRange = ", " + minCut;
+        if (maxCut > minCut) thrRange = thrRange + " to " + maxCut;
+    }
+
+    imgWord = "" + nImg + " images";
+    if (nImg == 1) imgWord = "one image";
+
+    // ---- [Record] ----
+    txt = "Methods record of R_Toolkit (" + toolName + ")\n\n[Record]\n" +
+        "Sample                : " + versionName + "\n" +
+        "Software              : R_Toolkit " + toolVersion + " (" + toolName + ".ijm)\n" +
+        "ImageJ, Java          : " + getVersion() + ", " + getInfo("java.version") + "\n" +
+        "Date                  : " + d2s(mYear, 0) + "/" + mmStr + "/" + ddStr + "\n" +
+        "Grain type            : " + grainTypeName(opaqueGrains) + "\n" +
+        "Threshold (gray level): " + thrName + thrRange + "\n" +
+        "Filter                : 3 x 3 median\n";
+    intervalName = "1";
+    if (sieveInterval == 0.5)  intervalName = "1/2";
+    if (sieveInterval == 0.25) intervalName = "1/4";
+    scaleRange = "not recorded";
+    if (maxScale > 0) {
+        scaleRange = d2s(minScale, 2);
+        if (maxScale > minScale) scaleRange = scaleRange + " to " + d2s(maxScale, 2);
+    }
+    txt = txt + "Scale (px per mm)     : " + scaleRange + "\n";
+    if (sieveMode == 1) {
+        txt = txt + "Sieve interval        : " + intervalName + " phi\n";
+    } else {
+        txt = txt + "Sieve analysis        : not used\n";
+    }
+    txt = txt +
+        "Not measured          : particles touching the image edge\n" +
+        "Images                : " + nImg + "\n" +
+        "Detected particles    : " + sumDet + "\n" +
+        "Excluded, major<100 px: " + sumMaj + "\n" +
+        "Excluded, AR>10       : " + sumAR + "\n" +
+        "Valid particles       : " + nCsv + "\n";
+    if (status != 1) {
+        txt = txt + "Status                : INCOMPLETE - some images are to be re-photographed\n";
+    }
+    if (sumVal != nCsv) {
+        txt = txt + "Note                  : the particles of some images are not listed below\n" +
+            "                        (processed before version 2.1, or the CSV was edited)\n";
+    }
+
+    // ---- [Images] ----
+    extraHeader = ",Sieve_phi,Scale_pxPerMm";
+    txt = txt + "\n[Images]\n" +
+        "FileName,Threshold,Otsu,Background,Detected,Valid,Excl_major,Excl_AR" +
+        extraHeader + "\n" + imageRecords;
+
+    // ---- [Draft text] ----
+    txt = txt + "\n[Draft text]  Check the text, fill in the brackets, and edit it before use.\n" +
+        "Set the roundness parameter R in italics (this text file cannot show italics).\n\n" +
+        "The roundness parameter R (Takashimizu & Iiyoshi, 2016) was measured with\n" +
+        "R_Toolkit version " + toolVersion + " (" + toolName + "; Takashimizu, 2026) in ImageJ " + getVersion() + ".\n" +
+        "Photographs of the particles were taken with [camera] using [lighting].\n";
+    txt = txt + "The scale of each photograph was calibrated with [a ruler in the photograph].\n";
+    if (sieveMode == 1) {
+        txt = txt + "The sample was sieved at " + intervalName +
+            " phi intervals, and each sieve class was photographed\nseparately.\n";
+    }
+    txt = txt +
+        "Labels and other unwanted objects were erased manually.\n" + thrText + "\n" +
+        "Particles touching the image edge, particles with a major axis shorter than\n" +
+        "100 pixels, and particles with an aspect ratio above 10 were excluded.\n" +
+        "R was calculated for " + nCsv + " particles in " + imgWord + " as\n" +
+        "R = circularity + (0.913 - C_AR), where C_AR is a sixth-order polynomial of\n" +
+        "the aspect ratio (Takashimizu & Iiyoshi, 2016).\n";
+    if (opaqueGrains == 1) {
+        txt = txt + "All particles were opaque.\n";
+    }
+
+    txt = txt + "\n[References]\n" +
+        "Otsu, N., 1979, IEEE Transactions on Systems, Man, and Cybernetics, 9(1), 62-66.\n" +
+        "Takashimizu, Y., 2026, R_Toolkit, Zenodo, https://doi.org/10.5281/zenodo.20316299\n" +
+        "Takashimizu, Y. & Iiyoshi, M., 2016, Progress in Earth and Planetary Science,\n" +
+        "  3, 2, https://doi.org/10.1186/s40645-015-0078-x\n";
+
+    File.saveString(txt, outputDir + "Methods_" + versionName + ".txt");
+    print("Methods record saved: Methods_" + versionName + ".txt");
+}
+
 
 // ------------------------------------------------------------
 // binarizeGrains(backgroundGray, logTag)
@@ -3683,6 +4009,13 @@ function binarizeGrains(backgroundGray, logTag) {
     // [b] Midpoint between the Otsu level and the background gray.
     cutGray = round((otsuGray + backgroundGray) / 2);
 
+    //     Opaque grains have no bright rims, so the Otsu level itself is used.
+    //     It lies farther from the background gray, so dark parts of an uneven
+    //     background (such as clouds) are not detected as grains.
+    if (opaqueGrains == 1) {
+        cutGray = otsuGray;
+    }
+
     // Safeguard: if Otsu is not below the background gray (e.g. an image with
     // no grains), the midpoint is meaningless; keep the Otsu level.
     if (cutGray >= backgroundGray) {
@@ -3703,6 +4036,11 @@ function binarizeGrains(backgroundGray, logTag) {
 
     print(logTag + "Threshold: " + cutGray +
           "  (Otsu " + otsuGray + ", background " + backgroundGray + ")");
+
+    // [f] Keep the levels for the record in Methods_<sample>.txt.
+    lastCut        = cutGray;
+    lastOtsu       = otsuGray;
+    lastBackground = backgroundGray;
 }
 
 // ------------------------------------------------------------

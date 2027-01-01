@@ -3,19 +3,19 @@
 *[日本語版はこちら / Japanese version here](03_R_Eye_ja.md)*
 *[← Back to the overall guide](00_README.md)*
 
-R_Eye.ijm is a simplified ImageJ macro that measures only the roundness parameter R, without scale calibration. It is suited to samples with uniform grain size.
+R_Eye.ijm is a simplified ImageJ macro that measures only the roundness parameter *R*, without scale calibration. It is suited to samples with uniform grain size.
 
 ---
 
 ## 1. What is R_Eye?
 
-R_Eye.ijm measures the roundness parameter R (Takashimizu & Iiyoshi, 2016) from particle images. It does not perform scale calibration (px/mm) and **outputs only R and shape quantities, in px units**.
+R_Eye.ijm measures the roundness parameter *R* (Takashimizu & Iiyoshi, 2016) from particle images. It does not perform scale calibration (px/mm) and **outputs only *R* and shape quantities, in px units**.
 
 ### When to use R_Eye
 
-R_Eye is suited to **samples with little variation in grain size** — for example, industrial products, or deposits that are well sorted by a transport process. It computes only unweighted R statistics and does not perform grain-size analysis.
+R_Eye is suited to **samples with little variation in grain size** — for example, industrial products, or deposits that are well sorted by a transport process. It computes only unweighted *R* statistics and does not perform grain-size analysis.
 
-For samples with a wide grain-size range, perform sieve analysis and use [R_Scale.ijm](02_R_Scale.md). R_Scale weights R by the grain-size distribution and outputs full grain-size statistics.
+For samples with a wide grain-size range, perform sieve analysis and use [R_Scale.ijm](02_R_Scale.md). R_Scale weights *R* by the grain-size distribution and outputs full grain-size statistics.
 
 ### Difference from R_Scale
 
@@ -84,7 +84,18 @@ Select the samples to analyze.
 
 `[new]` indicates a first-time analysis, `[previous run found]` a previously analyzed sample, and `[PENDING re-analysis]` a sample with images still deferred for re-photography (see Section 6).
 
-### 3.4 Re-analysis mode
+### 3.4 Grain type
+
+Choose how the binarization threshold is determined. **If in doubt, choose "Standard" (default).**
+
+| Option | Photographs |
+|---|---|
+| **Standard** | Most photographs, including those of opaque particles. Default |
+| **Opaque grains only** | Photographs with an uneven background, such as a cloudy sky, in which dark parts of the background are detected as particles. Use it **only for opaque particles** |
+
+If you choose "Opaque grains only" for photographs that include translucent particles (such as quartz), their bright rims can be classified as background, and *R* can be underestimated. **Use the same setting for all samples that you compare.** A sample with deferred images keeps the setting it was started with, whatever you choose here. See Section 7 of [08_Formulas.md](08_Formulas.md) for details.
+
+### 3.5 Re-analysis mode
 
 Displayed when previously analyzed samples are included in the selection. Choose between Keep (version management) and Delete (delete and re-analyze). The behavior is the same as R_Scale (see Section 8).
 
@@ -107,24 +118,24 @@ Remove labels, scale bars, dust, and so on.
 
 The screens and the Log show the progress, for example `Image 3 of 18   (Sample: SampleA)`. When several samples are processed, the position of the sample is also shown, for example `Sample 2 of 4`.
 
-> **Also erase dark areas at the edges of the photograph.** If an edge is dark because of uneven lighting, its border is detected as many small dots, and more images are flagged for re-photography. The area you erase can shift the threshold slightly and therefore change R slightly (by at most 0.011 in the 18 images we checked).
+> **Also erase dark areas at the edges of the photograph.** If an edge is dark because of uneven lighting, its border is detected as many small dots, and more images are flagged for re-photography. The area you erase can shift the threshold slightly and therefore change *R* slightly (by at most 0.011 in the 18 images we checked).
 >
 > **Do not click Cancel.** It terminates the macro.
 
 ---
 
-## 5. Automated Processing (Binarization → Particle Detection → R Calculation)
+## 5. Automated Processing (Binarization → Particle Detection → *R* Calculation)
 
 After removing unwanted objects, the following run automatically:
 
-1. **Automatic binarization** (the threshold is the midpoint between the Otsu level and the background gray level, followed by a 3 × 3 median filter; see Section 7 of [08_Formulas.md](08_Formulas.md))
+1. **Automatic binarization** (the threshold is the midpoint between the Otsu level and the background gray level, followed by a 3 × 3 median filter; with "Opaque grains only", the Otsu level itself is used; see Section 7 of [08_Formulas.md](08_Formulas.md))
 2. **Saving the binarized PNG** (`output_R_Eye/<sample>/`; white background, black particles)
 3. **Particle detection** via Analyze Particles
-4. **Calculation of R values and CSV output**
+4. **Calculation of *R* values and CSV output**
 
-> **Do not mix these results with earlier ones.** The binarization method was changed in December 2026, so R and size values differ slightly from those obtained with earlier versions, even for the same photograph. Before comparing samples, re-process all of them with the same version.
+> **Do not mix these results with earlier ones.** The binarization method was changed in December 2026, so *R* and size values differ slightly from those obtained with earlier versions, even for the same photograph. Before comparing samples, re-process all of them with the same version. Binarization with "Standard" in v2.1 is identical to that in v2.0.
 
-The R value formula is the same as R_Scale (see [08_Formulas.md](08_Formulas.md)). Because there is no scale calibration, grain size in mm is not calculated.
+The *R* value formula is the same as R_Scale (see [08_Formulas.md](08_Formulas.md)). Because there is no scale calibration, grain size in mm is not calculated.
 
 ---
 
@@ -156,6 +167,7 @@ output_R_Eye/
 ├── Particle_R_SampleA.csv         <- particle data (per sample)
 ├── Particle_R_Summary.csv         <- summary (cumulative across all runs)
 ├── Log_SampleA.txt                <- run log
+├── Methods_SampleA.txt            <- record for the Methods section of a paper
 └── Reshoot_SampleA.txt            <- list of flagged images (when applicable)
 ```
 
@@ -174,7 +186,20 @@ Because R_Eye does not perform scale calibration or sieve analysis, there are on
 | Minor_px | Minor axis of the fitted ellipse (px) |
 | Circ_I | Circularity |
 | AR_I | Aspect ratio |
-| R | Roundness parameter R |
+| R | Roundness parameter *R* |
+
+### Methods_<sample>.txt (record for the Methods section of a paper)
+
+For each sample, the settings actually used and the resulting counts are saved in a text file.
+
+| Part | Contents |
+|---|---|
+| [Record] | Versions of R_Toolkit and ImageJ, grain type, threshold, number of images, and numbers of detected, excluded, and valid particles |
+| [Images] | Threshold and particle counts of each image |
+| [Draft text] | English draft for the Methods section. Replace the parts in square brackets, such as `[camera]` |
+| [References] | References to cite |
+
+While deferred images remain, the record is marked `INCOMPLETE`. Always check the draft, and set *R* in italics, before you use it.
 
 ### Columns in Particle_R_Summary.csv
 

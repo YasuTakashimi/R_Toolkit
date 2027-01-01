@@ -28,7 +28,7 @@ R_Toolkit has two analysis paths. Choose based on **whether your sample has a un
 |---|---|---|
 | Grain size of the sample | Has a range (you want the grain-size distribution) | Roughly uniform |
 | Sieve analysis | Performed | Not performed |
-| Scale calibration (px/mm) | Performed (also outputs grain size in mm) | Not performed (R only; in px) |
+| Scale calibration (px/mm) | Performed (also outputs grain size in mm) | Not performed (*R* only; in px) |
 | Statistical weighting | Weighted by sieve class | Unweighted |
 | Typical targets | Natural deposits such as river gravel and beach sand | Industrial products, deposits sorted by a specific transport mode, samples with uniform grain size |
 
@@ -37,7 +37,7 @@ R_Toolkit has two analysis paths. Choose based on **whether your sample has a un
 Both paths output particle data named `Particle_R_<sample>.csv`, but **the column structure differs**.
 
 - **R_Scale**: includes the `sieve_phi` (sieve class) and `Scale_pxPerMm` (scale) columns
-- **R_Eye**: does not include these columns (R and shape quantities only)
+- **R_Eye**: does not include these columns (*R* and shape quantities only)
 
 **R_Stat.R automatically detects** the presence or absence of these columns and switches between weighted statistics (R_Scale) and unweighted statistics (R_Eye). Therefore, a single run of R_Stat.R processes only one path's CSVs (mixing them causes an error and stops).
 
@@ -85,7 +85,7 @@ The ImageJ layer (R_Scale / R_Eye) does not put the path name in its output file
 | [05_R_Graph.md](05_R_Graph.md) | R_Graph.R manual | You want to know the types of figures and how to customize them |
 | [06_Workflow.md](06_Workflow.md) | Script integration and data handoff | You want to understand the overall flow in detail |
 | [07_Folder_Structure.md](07_Folder_Structure.md) | Folder structure | You want to know how to create folders and the naming rules |
-| [08_Formulas.md](08_Formulas.md) | Formulas, coefficients, and references | You want to check the formula for R |
+| [08_Formulas.md](08_Formulas.md) | Formulas, coefficients, and references | You want to check the formula for *R* |
 | [09_FAQ.md](09_FAQ.md) | FAQ and troubleshooting | When you are stuck |
 | [10_Citation_License.md](10_Citation_License.md) | Citation and license | You are using it in a paper, or want to know how to cite |
 
@@ -93,7 +93,9 @@ The ImageJ layer (R_Scale / R_Eye) does not put the path name in its output file
 
 ## 5. Terminology
 
-The meanings and formulas of the main terms used throughout the documentation (R, circularity, aspect ratio, sieve class, etc.) are collected in **[08_Formulas.md](08_Formulas.md)**. Refer to that page whenever a term is unclear.
+The meanings and formulas of the main terms used throughout the documentation (*R*, circularity, aspect ratio, sieve class, etc.) are collected in **[08_Formulas.md](08_Formulas.md)**. Refer to that page whenever a term is unclear.
+
+In this documentation, italic *R* is the roundness parameter, and upright R is the software.
 
 ---
 

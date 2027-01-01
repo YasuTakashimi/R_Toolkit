@@ -9,7 +9,9 @@
 
 *[日本語版はこちら / Japanese version here](README_ja.md)*
 
-A suite of ImageJ macros and R scripts for semi-automatically measuring, analyzing, and visualizing the roundness parameter **R** (Takashimizu & Iiyoshi, 2016) of sedimentary particles from optical photographs, microscope images, and scanner images.
+A suite of ImageJ macros and R scripts for semi-automatically measuring, analyzing, and visualizing the roundness parameter ***R*** (Takashimizu & Iiyoshi, 2016) of sedimentary particles from optical photographs, microscope images, and scanner images.
+
+> **New to Fiji or R?** [Getting Started](docs/01_Getting_Started.md#1-installation) takes you from installing Fiji, R, and RStudio through your first analysis.
 
 **Version:** 2.0 (2026)  
 **Author:** TAKASHIMIZU, Yasuhiro (Laboratory of Geology, Faculty of Education, Niigata University)  
@@ -34,6 +36,8 @@ A suite of ImageJ macros and R scripts for semi-automatically measuring, analyzi
 
 The dialogs tell you what to do next. For each photograph, outline the label and the ruler to erase them, and the particles are then detected automatically (in R_Scale, you first calibrate the scale with the ruler).
 
+You can take the photographs indoors on a light box or outdoors against the sky ([how to photograph](docs/01_Getting_Started.md#0-photography-recommendations-read-this-first)).
+
 <img src="docs/images/R_Scale_workflow.png" alt="Steps in R_Scale. 1: take a photo. 2: follow the on-screen guide. 3: outline the ruler and click OK to erase it. 4: grains are detected." width="800">
 
 ### See the whole distribution, not just one value
@@ -48,9 +52,9 @@ Roundness is a property of many particles, not of one. R_Graph turns the results
 
 ## Overview
 
-R_Toolkit measures the roundness parameter **R** of particles — gravel, sand grains, industrial powders, microplastics, crushed stone, railway ballast, and so on — from particle images. It covers the entire process, from particle detection (ImageJ) through statistical analysis and figure generation (R).
+R_Toolkit measures the roundness parameter ***R*** of particles — gravel, sand grains, industrial powders, microplastics, crushed stone, railway ballast, and so on — from particle images. It covers the entire process, from particle detection (ImageJ) through statistical analysis and figure generation (R).
 
-The roundness parameter R is circularity corrected by aspect ratio. It resolves the problem of conventional circularity being underestimated for elongated particles (Takashimizu & Iiyoshi, 2016).
+The roundness parameter *R* is circularity corrected by aspect ratio. It resolves the problem of conventional circularity being underestimated for elongated particles (Takashimizu & Iiyoshi, 2016).
 
 ---
 
@@ -58,7 +62,7 @@ The roundness parameter R is circularity corrected by aspect ratio. It resolves 
 
 Particle roundness is a fundamental indicator for inferring transport distance, transport mode, and depositional environment. However, conventional circularity returns values lower than the true roundness for elongated particles, making it an inaccurate roundness indicator.
 
-Takashimizu & Iiyoshi (2016) resolved this problem by proposing a new parameter, R, which corrects circularity by aspect ratio. R_Toolkit aims to make R measurable **by anyone, in a reproducible way**. The entire workflow — image binarization, particle detection, shape measurement, statistical processing, and plotting — is implemented with transparent logic, avoiding a black-box approach.
+Takashimizu & Iiyoshi (2016) resolved this problem by proposing a new parameter, *R*, which corrects circularity by aspect ratio. R_Toolkit aims to make *R* measurable **by anyone, in a reproducible way**. The entire workflow — image binarization, particle detection, shape measurement, statistical processing, and plotting — is implemented with transparent logic, avoiding a black-box approach.
 
 To handle both samples with a grain-size distribution (with sieve analysis) and samples with uniform grain size (without sieving), two analysis paths are provided (R_Scale / R_Eye).
 
@@ -67,10 +71,11 @@ To handle both samples with a grain-size distribution (with sieve analysis) and 
 ## Key Features
 
 - Removal of unwanted objects (labels, scale bars, dust, etc.)
-- Automatic binarization (the Otsu threshold is shifted toward the background so that the outlines of translucent particles are kept)
+- Automatic binarization (the Otsu threshold is shifted toward the background so that the outlines of translucent particles are kept; a separate setting is available for photographs with an uneven background, such as a cloudy sky)
 - Automatic particle detection and shape measurement
-- CSV output of R values and aspect ratio
+- CSV output of *R* values and aspect ratio
 - Per-sample re-analysis and version management
+- Automatic record for the Methods section of a paper (settings used, threshold and particle counts of each photograph, and a draft text)
 - Automatic discrimination between sieve-weighted statistics (R_Scale path) and unweighted statistics (R_Eye path)
 - Plotting of histograms, violin plots, and more
 
@@ -81,7 +86,7 @@ To handle both samples with a grain-size distribution (with sieve analysis) and 
 | Script | Language | Role |
 |---|---|---|
 | `R_Scale.ijm` | ImageJ Macro | With scale calibration: samples with a grain-size distribution (sieve analysis available) |
-| `R_Eye.ijm` | ImageJ Macro | Without scale calibration: uniform grain size (no sieving; R only) |
+| `R_Eye.ijm` | ImageJ Macro | Without scale calibration: uniform grain size (no sieving; *R* only) |
 | `R_Stat.R` | R | Statistical analysis (mean, percentiles, mode, histograms, etc.) |
 | `R_Graph.R` | R | Visualization (histograms, violin plots, etc.) |
 | `lib/R_Utils.R` | R | Shared utility functions (loaded automatically) |
@@ -104,7 +109,7 @@ To handle both samples with a grain-size distribution (with sieve analysis) and 
          [Figures and statistics]
 ```
 
-The ImageJ macro writes per-particle R values to a CSV, R_Stat.R computes statistics and histograms, and R_Graph.R turns them into figures. See [docs/](docs/) for details on each script.
+The ImageJ macro writes per-particle *R* values to a CSV, R_Stat.R computes statistics and histograms, and R_Graph.R turns them into figures. See [docs/](docs/) for details on each script.
 
 ---
 
@@ -121,10 +126,10 @@ The ImageJ macro writes per-particle R values to a CSV, R_Stat.R computes statis
 
 Fiji is available free of charge at [https://fiji.sc](https://fiji.sc), R at [https://www.r-project.org](https://www.r-project.org), and RStudio at [https://posit.co](https://posit.co).
 
-### Verification status (v2.0, December 2026)
+### Verification status (v2.1, January 2027)
 
-- **Windows:** the two macros (in Fiji) and the R scripts (in RStudio, R_Scale path, one synthetic sample and one real sample) were confirmed to work.
-- **Not yet checked on Windows:** the R scripts with the R_Eye path or with several samples.
+- **Windows:** for each of the R_Scale and R_Eye paths, one real sample was processed from the macro (in Fiji) to the figures of the R scripts (in RStudio), and both were confirmed to work.
+- **Not yet checked on Windows:** processing several samples together, and resuming samples with deferred images.
 - **macOS:** not tested.
 
 If you find a problem, please report it through [GitHub Issues](https://github.com/YasuTakashimi/R_Toolkit/issues).
@@ -134,7 +139,7 @@ If you find a problem, please report it through [GitHub Issues](https://github.c
 ## Quick Start
 
 1. In Fiji, choose **Plugins > Macros > Run...** and select `R_Scale.ijm` (or `R_Eye.ijm`)
-2. Select the `input_R_Scale` (or `input_R_Eye`) folder -> particle detection and R calculation run, producing `Particle_R_*.csv`
+2. Select the `input_R_Scale` (or `input_R_Eye`) folder -> particle detection and *R* calculation run, producing `Particle_R_*.csv`
 3. Copy the resulting `Particle_R_*.csv` into the `input_R_Stat` folder
 4. Run `R_Stat.R` in RStudio -> statistics and histograms are produced
 5. Run `R_Graph.R` in RStudio -> figures (PNG, PDF) are produced
@@ -170,7 +175,7 @@ When publishing research that uses R_Toolkit, please cite the following paper:
 > *Progress in Earth and Planetary Science*, **3**, 2, pp. 1–16.
 > DOI: [10.1186/s40645-015-0078-x](https://doi.org/10.1186/s40645-015-0078-x)
 
-To cite the software itself, please use the Zenodo DOI below, which covers all versions, and state the version you used (e.g., v2.0).  
+To cite the software itself, please use the Zenodo DOI below, which covers all versions, and state the version you used (e.g., v2.1).  
 DOI: [10.5281/zenodo.20316299](https://doi.org/10.5281/zenodo.20316299)
 
 ---

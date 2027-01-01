@@ -36,7 +36,7 @@
 # Scientific design and adoption of methods by the author; AI also assisted with verification.
 #
 # Software : R (>= 4.0), RStudio
-# Version  : 2.0
+# Version  : 2.1
 # ============================================================
 
 
@@ -129,6 +129,37 @@ theme_histo <- theme_bw(base_family = FIG_FONT) +
     legend.title     = element_text(size =  9,                colour = "black"),
     legend.key.size  = unit(4, "mm")
   )
+
+
+# ---- 0.3.1 Italic R in figure text ----
+#
+# The roundness parameter R is always set in italics, so that it is not
+# confused with the software R. ggplot2 cannot mix upright and italic letters
+# in one ordinary string, so these labels are built as plotmath expressions.
+#
+#   R_AXIS             : axis title, italic R only
+#   title_with_R()     : bold title "<before> R <after>" with a bold italic R
+#   R_bin_legend_text(): legend text of the R bins
+#                        "R_0.663_0.713" -> italic R + " 0.663-0.713"
+#                        Other names (e.g. "Not analyzed") stay as they are.
+
+R_AXIS <- quote(italic(R))
+
+title_with_R <- function(before, after) {
+  bquote(bold(.(before)) * bolditalic(R) * bold(.(after)))
+}
+
+R_bin_legend_text <- function(bin_names) {
+  out <- lapply(bin_names, function(b) {
+    if (grepl("^R[_ ][0-9.]+_[0-9.]+$", b)) {
+      range_text <- sub("_", "-", sub("^R[_ ]", "", b))
+      bquote(italic(R) ~ .(range_text))
+    } else {
+      bquote(.(b))
+    }
+  })
+  as.expression(out)
+}
 
 
 # ---- 0.4 R_MAX / R color threshold ----
@@ -679,8 +710,8 @@ build_R_histogram_plot <- function(hist_r, R_mean_v, R_p50_v, R_mode_v,
       values = STAT_LINE_COLORS
     ) +
     labs(
-      title = paste0(sample_label, "  \u2014  R histogram"),
-      x     = "R",
+      title = title_with_R(paste0(sample_label, "  \u2014  "), " histogram"),
+      x     = R_AXIS,
       y     = y_axis_label
     ) +
     theme_histo +
@@ -1388,7 +1419,8 @@ for (s in samples_for_scale_plots) {
     scale_fill_manual(
       values = R_bin_colors_gs,
       breaks = names(R_bin_colors_gs),
-      name   = "R bin",
+      labels = R_bin_legend_text(names(R_bin_colors_gs)),
+      name   = quote(italic(R) ~ "bin"),
       guide  = guide_legend(ncol = 1, order = 1)     # always above Mean/Median/Mode
     ) +
     scale_colour_manual(
@@ -1520,9 +1552,9 @@ for (s in samples_for_scale_plots) {
         expand = expansion(mult = c(0, 0.02))
       ) +
       labs(
-        title = paste0(s, "  \u2014  R distribution by grain-size class"),
+        title = title_with_R(paste0(s, "  \u2014  "), " distribution by grain-size class"),
         x     = "Grain size [phi]",
-        y     = "R"
+        y     = R_AXIS
       ) +
       theme_histo +
       theme(
@@ -1641,8 +1673,8 @@ p34 <- ggplot(quartile_df,
     expand = expansion(mult = c(0.05, 0.05))
   ) +
   labs(
-    title = "Median R vs. Median grain size  (error bars: Q1\u2013Q3)",
-    x     = "R",
+    title = title_with_R("Median ", " vs. Median grain size  (error bars: Q1\u2013Q3)"),
+    x     = R_AXIS,
     y     = "Grain size [phi]"
   ) +
   theme_histo +
@@ -1711,9 +1743,9 @@ if (length(samples_to_process) >= 2) {
       expand = expansion(mult = c(0, 0.08))
     ) +
     labs(
-      title = "Sample comparison  \u2014  Weighted mean R",
+      title = title_with_R("Sample comparison  \u2014  Weighted mean ", ""),
       x     = "Sample",
-      y     = "Weighted mean R"
+      y     = quote("Weighted mean" ~ italic(R))
     ) +
     theme_histo +
     theme(axis.text.y = element_text(size = 7))

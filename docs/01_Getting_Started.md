@@ -12,7 +12,13 @@ This page explains how to set up the environment for first-time use of R_Toolkit
 To measure roundness accurately, it is important to prepare images **in which particle silhouettes can be clearly identified**. **Backlit (transmitted-light) photography is recommended.**
 
 - **Indoors:** Placing particles on a light box (transmission table) yields sharper outlines.
-- **Outdoors:** Placing particles on a transparent plate and photographing from below with the sky as the background yields well-defined particle contours.
+- **Outdoors:** Placing particles on a transparent plate and photographing from below with the sky as the background yields well-defined particle contours. This also works on a cloudy day, as shown below.
+
+<img src="images/Outdoor_photography.jpg" alt="Photographing gravel outdoors. 1 Collect the gravel on the riverbed. 2 Set up the stand with a clear plate and place the camera below, facing up. 3 Spread the gravel on the plate without contact. 4 Photograph from below against the sky." width="800">
+
+> Example: gravel of the Kajikawa River, Niigata, Japan. Spread the particles so that they do not touch each other. The image is mirrored because it is taken from below, but this does not affect *R*. Enclose and erase the frame of the stand in the object-removal step. For R_Scale, also place a ruler on the plate for scale calibration.
+>
+> **When the brightness of the sky is uneven, choose "Opaque grains only" on the "Grain Type" screen.** With the default setting, "Standard", dark parts of clouds may be detected as particles and joined to nearby particles. In the photograph shown here, some particles were not separated correctly with "Standard", whereas all 50 were measured individually with "Opaque grains only". Use this setting only for opaque particles such as gravel. With either setting, always check in the output binary image (PNG) that each particle was detected separately and correctly (see Section 7 of [08_Formulas.md](08_Formulas.md)).
 
 > **Requirement: use photographs with a bright background and dark particles.** The macros take the most frequent gray level between 128 and 255 (0 = black, 255 = white) as the background. Photographs of bright particles on a dark background cannot be measured.
 >
@@ -26,18 +32,30 @@ To measure roundness accurately, it is important to prepare images **in which pa
 
 Required for running the ImageJ macros (`R_Scale.ijm` / `R_Eye.ijm`).
 
-1. Download Fiji from [https://fiji.sc](https://fiji.sc)
-2. Unzip it and place it anywhere (no installation step needed)
+1. On the [Fiji downloads page](https://imagej.net/software/fiji/downloads), download the version for your operating system from the **table at the top** (`x86-64` for most Windows PCs)
+2. Unzip it and place it inside your own user folder (for example, `C:\Users\your name\Fiji`; no installation step needed)
 3. Confirm that Fiji launches
+4. Click the status bar (the bottom line of the small, wide Fiji window) and confirm that it shows **Java 21** or later
 
 **Requirements:** ImageJ 2.x, Java 21 or later.
+
+> **Common pitfalls**
+>
+> - **Do not choose the older versions listed further down the page (for Java 8 and earlier).** R_Toolkit has been tested with Java 21.
+> - **Do not choose "Portable (no JDK)" either.** It does not include Java, so you would have to install Java separately.
+> - **Do not place Fiji in `C:\Program Files`.** Windows blocks Fiji from writing there, so Fiji cannot be updated.
 
 ### 1.2 R and RStudio
 
 Required for statistical analysis (`R_Stat.R`) and plotting (`R_Graph.R`).
 
-1. Download and install R itself from [https://www.r-project.org](https://www.r-project.org)
-2. Download and install RStudio from [https://posit.co](https://posit.co)
+**Install R first, then RStudio.** RStudio is an interface for R and does not work without R itself.
+
+1. Download and install R itself from [https://cloud.r-project.org](https://cloud.r-project.org)
+2. Download and install RStudio Desktop (free) from the [RStudio download page](https://docs.posit.co/ide/user/download.html) (Positron, also promoted on that page, is a different program)
+3. Launch RStudio and confirm that `R version ...` appears in the **Console** on the left
+
+The latest RStudio supports Windows 11 and macOS 15 or later (checked in December 2026). For older systems, see the [list of earlier versions](https://docs.posit.co/supported-versions/rstudio.html).
 
 > **Important:** The R scripts use `rstudioapi` for folder-selection dialogs, so they **assume execution within RStudio**. They have not been verified with R alone or with other IDEs.
 >
@@ -50,6 +68,13 @@ Launch RStudio and run the following in the console:
 ```r
 install.packages("rstudioapi")
 install.packages("ggplot2")
+```
+
+When it finishes, run the following two lines. If a version number appears for each, you are ready.
+
+```r
+packageVersion("rstudioapi")
+packageVersion("ggplot2")
 ```
 
 | Package | Purpose | Required by |
@@ -116,12 +141,12 @@ This section covers the actual analysis flow. The steps are almost the same for 
 3. Select and open `R_Scale.ijm` (or `R_Eye.ijm`); it starts immediately
 4. Click "OK" on the splash screen (author and citation information)
 5. Select the `input_R_Scale` (or `input_R_Eye`) folder
-6. A dialog to select samples to analyze appears; make your selection
+6. A dialog to select samples to analyze appears; make your selection, then choose the setting on the "Grain Type" screen (**if in doubt, keep the default, "Standard"**)
 7. For each image, a screen appears for removing unwanted objects (labels, scale bars, dust)
    - Enclose one object at a time with the rectangle, polygon, or freehand tool (do not touch any particles), then click OK to erase it (filled to match the background)
    - If an edge of the photograph is dark, enclose and erase that area in the same way
    - When you have removed everything, choose "Yes - proceed to binarization"
-8. Binarization, particle detection, and R calculation run automatically, producing `Particle_R_<sample>.csv`
+8. Binarization, particle detection, and *R* calculation run automatically, producing `Particle_R_<sample>.csv` and `Methods_<sample>.txt`, a record for the Methods section of a paper
 
 The output goes to `output_R_Scale/` (or `output_R_Eye/`).
 
@@ -145,7 +170,7 @@ Any project folder/
 1. Open `scripts/R_Stat.R` in RStudio
 2. Run it with the **Source** button (or Ctrl+Shift+S) (avoid select-all execution with Ctrl+Enter)
 3. Select the `input_R_Stat` folder in the folder-selection dialog
-4. Answer the settings dialog (R bin width, etc.)
+4. Answer the settings dialog (*R* bin width, etc.)
 5. Statistics files are output to `output_R_Stat/`
 
 R_Stat.R looks at the columns of `Particle_R_*.csv` and **automatically detects whether it is the R_Scale path or the R_Eye path** (based on the presence or absence of the `sieve_phi` column).
@@ -165,7 +190,7 @@ R_Graph.R also automatically detects the path from the file names in `output_R_S
 
 Main outputs:
 - R_Scale: `<sample>_Fig3.1_R_histogram_R_Scale.png` and several other figures
-- R_Eye: `<sample>_Fig3.1_R_histogram_R_Eye.png` (R histogram only)
+- R_Eye: `<sample>_Fig3.1_R_histogram_R_Eye.png` (*R* histogram only)
 
 ### Step 5: Check the output
 

@@ -92,8 +92,10 @@ The output file names of the ImageJ layer (R_Scale / R_Eye) do not include the p
 | Layer | From R_Scale | From R_Eye |
 |---|---|---|
 | ImageJ output (particle CSV) | `Particle_R_<sample>.csv` | `Particle_R_<sample>.csv` (common) |
+| ImageJ output (record for the Methods section) | `Methods_<sample>.txt` | `Methods_<sample>.txt` (common) |
 | R_Stat output (statistics) | `Stats_R_Scale_*.csv` | `Stats_R_Eye_*.csv` |
 | R_Stat output (histogram) | `Histogram_R_Scale_<sample>.csv` | `Histogram_R_Eye_<sample>.csv` |
+| R_Stat output (record for the Methods section) | `Methods_R_Stat.txt` | `Methods_R_Stat.txt` (common) |
 | R_Graph output (figures) | `<sample>_Fig3.x_..._R_Scale.{png,pdf}` | `<sample>_Fig3.1_..._R_Eye.{png,pdf}` |
 
 > **Design rationale:** The ImageJ output (`Particle_R_*.csv`) does not include the path name. R_Stat.R determines which path it is from the presence or absence of the `sieve_phi` column in the CSV (see [04_R_Stat.md](04_R_Stat.md)).
@@ -110,6 +112,8 @@ output_R_Scale/
 ├── SampleA_v2/                    <- second run
 ├── Particle_R_SampleA.csv
 ├── Particle_R_SampleA_v2.csv
+├── Methods_SampleA.txt
+├── Methods_SampleA_v2.txt
 └── Particle_R_Summary.csv
 ```
 

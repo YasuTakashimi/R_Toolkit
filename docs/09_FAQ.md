@@ -50,17 +50,20 @@ A. An image is flagged when `Major < 100 px` accounts for 10% or more of the det
 **Q. Particles are not detected in images with a gray background.**  
 A. The background gray level is taken from the range 128 to 255 (0 = black, 255 = white). A gray background in this range can be used, but photographs with a darker background cannot be measured. If particles are still not detected, review the contrast during photography (transmitted-light photography is recommended).
 
+**Q. Which setting should I choose on the "Grain Type" screen?**  
+A. If in doubt, choose "Standard." It is suitable for opaque particles as well. Choose "Opaque grains only" only when the background is uneven, as with a cloudy sky, and its dark parts are detected as particles. Do not use it for photographs that include translucent particles (see Section 7 of [08_Formulas.md](08_Formulas.md)).
+
 **Q. The background of the binarized PNG is black or gray.**  
 A. In versions before December 2026, a PNG could be saved with black and white reversed or with a gray background, depending on the ImageJ settings and other factors. The CSV values are not affected. In the current version, the background is always white and the particles are black.
 
-**Q. R differs from the results of an earlier version.**  
-A. The binarization method was changed in December 2026 so that the outlines of translucent particles are not cut away. The definition of R has not changed. Do not mix old and new results; re-process all samples you want to compare with the same version (see Section 7 of [08_Formulas.md](08_Formulas.md)).
+**Q. *R* differs from the results of an earlier version.**  
+A. The binarization method was changed in December 2026 so that the outlines of translucent particles are not cut away. The definition of *R* has not changed. Do not mix old and new results; re-process all samples you want to compare with the same version (see Section 7 of [08_Formulas.md](08_Formulas.md)).
 
 **Q. The warning "Check Scale and Sieve Class" appeared.**  
 A. The particle size does not match the sieve class. Check how you counted the marks on the scale bar (for example, marks every 5 mm counted as 1 cm) and whether the phi value you entered matches the label. If there is an error, choose "Redo this image." If the values are correct, choose "Keep" (see Section 4.2 of [02_R_Scale.md](02_R_Scale.md)).
 
 **Q. How can I check that the calibration is correct?**  
-A. On the first image after any change of magnification, check that the numbers on the scale covered by the line match the reference length you chose. From the second image on, the confirmation screen shows the difference from the previous image; if it is over 1% at the same magnification, draw the line again. A calibration error affects particle size in mm but not R.
+A. On the first image after any change of magnification, check that the numbers on the scale covered by the line match the reference length you chose. From the second image on, the confirmation screen shows the difference from the previous image; if it is over 1% at the same magnification, draw the line again. A calibration error affects particle size in mm but not *R*.
 
 ---
 
@@ -78,8 +81,11 @@ A. A single run cannot mix the R_Scale path and the R_Eye path. Check that files
 **Q. R_mean and R_mean_bin have different values. Which should I use?**  
 A. `R_mean` (particle version) is a continuous value computed directly from individual particle values and does not depend on bin width; this is recommended for papers and inter-sample comparison. `R_mean_bin` is based on histogram bin midpoints and matches the vertical lines in R_Graph.R's figures, but contains discretization error due to bin width.
 
-**Q. There are two kinds of median R. Which should I use?**  
+**Q. There are two kinds of median *R*. Which should I use?**  
 A. The median and quartiles with `_bin` are lower than the particle-based values by about half the bin width (about 0.0125 for 0.025). Use the `_bin` values when comparing with the 2016 paper and the particle-based values when you need a value close to the actual median, and state which one you used (see Section 5 of [04_R_Stat.md](04_R_Stat.md)). Note that the binarization also differs (thresholds were set manually in the paper), so a difference may remain even with the `_bin` values (see Section 7 of [08_Formulas.md](08_Formulas.md)).
+
+**Q. The median differs slightly from the value of `MEDIAN` in Excel.**  
+A. The method is different; this is not an error. R_Toolkit interpolates the value at which the cumulative percentage reaches 50% (see Section 5 of [04_R_Stat.md](04_R_Stat.md)).
 
 **Q. It stops with "Two or more CSV files were found for the same sample."**  
 A. `input_R_Stat/` contains both the original and a re-analyzed version (such as `_v2`) of the same sample, or copies of the same file. The script stops so that the particles are not counted twice. Of the files listed in the error, keep only the version you want to use, then run the script again.
@@ -113,6 +119,9 @@ A. Images for which you chose "C. Re-photograph later" are deferred. Put the new
 ---
 
 ## Other
+
+**Q. What should I write in the Methods section of a paper?**  
+A. The settings used and an English draft are saved in `Methods_<sample>.txt` and `Methods_R_Stat.txt`. Use them as the basis of your text (see [10_Citation_License.md](10_Citation_License.md)).
 
 **Q. The output CSV has garbled text or shifted columns.**  
 A. Check that folder names and file names do not contain commas (,). A comma is the CSV delimiter, so it breaks the column structure.

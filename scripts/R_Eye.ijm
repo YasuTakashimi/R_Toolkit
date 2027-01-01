@@ -23,9 +23,22 @@
 // Scientific design and adoption of methods by the author; AI also assisted with verification.
 //
 // Software : Fiji (ImageJ 2.x), Java 21
-// Version  : 2.0
+// Version  : 2.1
 // ------------------------------------------------------------
 // Version Control Note
+//   2027-01-01 (version 2.1: grain type, record for the Methods section):
+//     1. Grain type. The new screen "Grain Type" selects the threshold used
+//        by binarizeGrains(). "Standard" is the v2.0 threshold, unchanged.
+//        "Opaque grains only" uses the Otsu level, so that dark parts of an
+//        uneven background (such as clouds) are not detected as grains.
+//     2. Methods_<sample>.txt. The settings and the counts of every image are
+//        saved with the results, followed by a draft text for the Methods
+//        section of a paper.
+//     3. A pending sample always keeps the grain type it was started with.
+//     4. Every per-image screen shows "Image 4 of 15" and the file name.
+//     5. Particle_R_Summary.csv: the detected and excluded counts of a sample
+//        that is resumed now include the images accepted in earlier runs.
+//     With "Standard", measurements are identical to v2.0.
 //   2026-12-29 (review screen wording):
 //     "Image 1 of 15" on the Image Review screen now reads "Flagged image
 //     1 of 15": it counts only the images that need a review, whereas
@@ -85,6 +98,21 @@
 //     unweighted), so the "empty sieve class" path added to R_Scale is
 //     intentionally NOT included here.
 // ============================================================
+
+// ---- Global variables (can be changed inside functions) ----
+// opaqueGrains   : 0 = standard threshold (translucent grains may be included)
+//                  1 = Otsu threshold     (opaque grains only)
+// imageRecords   : one line per image of the current sample; written to
+//                  Methods_<sample>.txt (see recordImage)
+// lastCut, lastOtsu, lastBackground : gray levels used for the latest image
+var toolName       = "R_Eye";
+var toolVersion    = "2.1";
+var opaqueGrains   = 0;
+var imageRecords   = "";
+var lastCut        = 0;
+var lastOtsu       = 0;
+var lastBackground = 0;
+
 
 // ========== Block 0: Splash screen ==========
 
@@ -348,6 +376,26 @@ if (nSelected == 0) {
     exit("No samples selected. Macro terminated.");
 }
 
+// Block 1.45: Grain type (selects the threshold used by binarizeGrains)
+Dialog.create("Grain Type");
+Dialog.addMessage("Select the setting that fits your photographs.");
+Dialog.addRadioButtonGroup("",
+    newArray("Standard - for most photographs, including those of opaque grains",
+             "Opaque grains only - for an uneven background, such as a cloudy sky"),
+    2, 1, "Standard - for most photographs, including those of opaque grains");
+Dialog.addMessage(
+    "If in doubt, choose Standard.\n \n" +
+    "Choose 'Opaque grains only' if dark parts of the background (such as\n" +
+    "clouds) are detected as grains. Do not choose it if the photographs\n" +
+    "include translucent grains (e.g. quartz): their bright rims can be\n" +
+    "classified as background, and R can be underestimated.\n \n" +
+    "Use the same setting for all samples that you compare.");
+Dialog.show();
+if (startsWith(Dialog.getRadioButton(), "Opaque")) opaqueGrains = 1;
+print("Grain type: " + grainTypeName(opaqueGrains));
+// runGrainType keeps the choice while a pending sample uses its own setting.
+runGrainType = opaqueGrains;
+
 // Block 1.5: Re-analysis mode
 anyPrevSelected = 0;
 for (i = 0; i < nSamples; i++) {
@@ -583,21 +631,37 @@ for (s = 0; s < nSelected; s++) {
         }
         print("  Deferred images to re-analyze: " + pNumDeferred);
 
+        // --- Keep the grain type this sample was started with ---
+        // One sample must be measured with one threshold. Samples started
+        // with v2.0 have no Methods file and always used the standard one.
+        opaqueGrains = loadMethods(layerLabel);
+        print("  Grain type of this sample: " + grainTypeName(opaqueGrains));
+        if (opaqueGrains != runGrainType) {
+            showMessage("Grain Type",
+                "Sample: " + layerLabel + "\n \n" +
+                "This sample was started with the setting\n" +
+                "'" + grainTypeName(opaqueGrains) + "'.\n" +
+                "The same setting is used for its remaining images.");
+        }
+
         // --- Recover layer counters from the existing CSV (accepted data) ---
         // The Summary row was not written for a pending sample, so counters
-        // are rebuilt from the accepted rows. Each data row is one valid
-        // particle, so detected = valid = data-row count. Excluded counts are
-        // not stored per-row, so they restart from the re-analyzed images only
-        // (excluded tallies are informational; valid data drives all stats).
+        // are rebuilt here.
+        // Valid    : number of accepted rows (one row per particle).
+        // Excluded : taken from the image records in Methods_<sample>.txt
+        //            (columns 6 and 7, see recordImage). Samples started with
+        //            v2.0 have no records, so their earlier exclusions cannot
+        //            be included.
         acceptedCsv   = File.openAsString(layerCSVPath);
         acceptedLines = split(acceptedCsv, "\n");
         layerTotalValid = 0;
         for (al = 1; al < acceptedLines.length; al++) {
             if (acceptedLines[al] != "") layerTotalValid++;
         }
-        layerTotalDetected      = layerTotalValid;
-        layerExcludedMajorCount = 0;
-        layerExcludedARCount    = 0;
+        layerExcludedMajorCount = sumRecords(6);
+        layerExcludedARCount    = sumRecords(7);
+        layerTotalDetected      = layerTotalValid +
+            layerExcludedMajorCount + layerExcludedARCount;
         print("  Accepted particles carried over: " + layerTotalValid);
 
         // --- Re-analyze each deferred image ---
@@ -670,7 +734,8 @@ for (s = 0; s < nSelected; s++) {
                     pSelCount++;
                     print("    [Partial] Filled selection " + pSelCount);
                     Dialog.create("Continue?");
-                    Dialog.addMessage("Finish object removal and proceed to binarization?");
+                    Dialog.addMessage(pImgHeader + "\n\n" +
+                        "Finish object removal and proceed to binarization?");
                     Dialog.addRadioButtonGroup("",
                         newArray("Yes - proceed to binarization",
                                  "No - select another object",
@@ -704,7 +769,7 @@ for (s = 0; s < nSelected; s++) {
                     }
                     // "No" -> pSelDone remains 0 -> loop continues.
                 } else {
-                    if (getBoolean("No selection detected.\n\n" +
+                    if (getBoolean(pImgHeader + "\n\n" + "No selection detected.\n\n" +
                         "Finish object removal and proceed to binarization?")) {
                         pSelDone = 1;
                     }
@@ -768,6 +833,7 @@ for (s = 0; s < nSelected; s++) {
             layerTotalValid         += pValid;
             layerExcludedMajorCount += pExclMaj;
             layerExcludedARCount    += pExclAR;
+            recordImage(pFname, pN, pValid, pExclMaj, pExclAR, "");
             print("    [Partial] Valid: " + pValid +
                   ", Excl major<100: " + pExclMaj +
                   ", Excl AR>10: " + pExclAR);
@@ -822,6 +888,9 @@ for (s = 0; s < nSelected; s++) {
             }
         }
 
+        writeMethods(layerLabel, reshootDone);
+        opaqueGrains = runGrainType;   // back to the setting of this run
+
         // Skip the normal full-folder while loop for this sample.
         continue;
     }  // end if (pendingActive == 1)  -- Block 4P
@@ -833,6 +902,8 @@ for (s = 0; s < nSelected; s++) {
     print(layerFileOut, "FolderName,FileName,ParticleID," +
         "Area_px2,Perimeter_px,Major_px,Minor_px," +
         "Circ_I,AR_I,R");
+
+    imageRecords = "";   // new pass: start the image records again
 
     // Layer-level statistics
     layerTotalDetected   = 0;
@@ -975,7 +1046,8 @@ for (s = 0; s < nSelected; s++) {
                 print("    Filled selection " + selectionCount);
 
                 Dialog.create("Continue?");
-                Dialog.addMessage("Finish object removal and proceed to binarization?");
+                Dialog.addMessage(imgHeader + "\n\n" +
+                    "Finish object removal and proceed to binarization?");
                 Dialog.addRadioButtonGroup("",
                     newArray("Yes - proceed to binarization",
                              "No - select another object",
@@ -1020,7 +1092,8 @@ for (s = 0; s < nSelected; s++) {
             } else {
                 // Pattern B: No selection
                 Dialog.create("Continue?");
-                Dialog.addMessage("Finish object removal and proceed to binarization?");
+                Dialog.addMessage(imgHeader + "\n\n" +
+                    "Finish object removal and proceed to binarization?");
                 Dialog.addRadioButtonGroup("",
                     newArray("Yes - proceed to binarization",
                              "No - select another object"),
@@ -1136,6 +1209,8 @@ for (s = 0; s < nSelected; s++) {
         }
 
         print("    Valid: " + validInFile + " particles");
+        recordImage(fname, n, validInFile, imgExcludedMajor, imgExcludedAR,
+                    "");
 
         // Per-image breakdown of excluded particles (major<100, AR>10).
         // n > 0 guard avoids division by zero for review images (Detected=0).
@@ -1493,6 +1568,9 @@ for (s = 0; s < nSelected; s++) {
                         print("    [Re-analysis] Old data removed for: " + imgFname);
 
                         open(imgReanalysisPath);
+                        reHeader = "Flagged image " + imgCounter + " of " + nFlagged +
+                                   "   (Sample: " + layerLabel + ")\n" +
+                                   "File: " + imgFname;
 
                         // ---- [2] Object removal (snapshot + Redo, same as Block 5) ----
                         // Prefix rRm_ / suffix _r avoid collisions with outer scope.
@@ -1521,7 +1599,7 @@ for (s = 0; s < nSelected; s++) {
                             waitForUser(
                                 "Remove Unwanted Objects  -  " + imgFname +
                                 "  ***  Do NOT click Cancel  ***",
-                                removalMessage("File: " + imgFname));
+                                removalMessage(reHeader));
 
                             type_r = selectionType();
                             // Valid types: 0=Rectangle, 2=Polygon, 3=Freehand.
@@ -1552,6 +1630,7 @@ for (s = 0; s < nSelected; s++) {
 
                                 Dialog.create("Continue?");
                                 Dialog.addMessage(
+                                    reHeader + "\n\n" +
                                     "Finish object removal and proceed to binarization?");
                                 Dialog.addRadioButtonGroup("",
                                     newArray("Yes - proceed to binarization",
@@ -1593,7 +1672,7 @@ for (s = 0; s < nSelected; s++) {
                                 // "No" -> selectionDone_r remains 0 -> loop continues.
                             } else {
                                 // No selection (type == -1): Yes/No, no Cancel.
-                                if (getBoolean("No selection detected.\n\n" +
+                                if (getBoolean(reHeader + "\n\n" + "No selection detected.\n\n" +
                                     "Finish object removal and proceed to binarization?")) {
                                     selectionDone_r = 1;
                                 }
@@ -1666,6 +1745,8 @@ for (s = 0; s < nSelected; s++) {
                         layerTotalValid         += validNew;
                         layerExcludedMajorCount += exclMajorNew;
                         layerExcludedARCount    += exclARNew;
+                        recordImage(imgFname, nNew, validNew, exclMajorNew, exclARNew,
+                                    "");
                         print("    [Re-analysis] Valid: " + validNew +
                               "  (excl major<100: " + exclMajorNew +
                               ",  excl AR>10: "     + exclARNew + ")");
@@ -1774,6 +1855,8 @@ for (s = 0; s < nSelected; s++) {
     folderLogText = substring(fullLog, layerLogStart, lengthOf(fullLog));
     File.saveString(folderLogText, logFilePath);
 
+    // Settings and counts for the Methods section (1 = complete, 2 = deferred).
+    if (reshootDone > 0) writeMethods(layerLabel, reshootDone);
 
     // ----- Block 8.3: Accumulate summary row (reshootDone == 1 only) -----
     // reshootDone == 0 (re-process pass): not final; do not accumulate.
@@ -1833,6 +1916,7 @@ for (i = 0; i < labelParts.length; i++) {
     print("  Particle_R_" + labelParts[i] + ".csv");
 }
 print("  Particle_R_Summary.csv  (excluded particle counts per folder)");
+print("  Methods_<sample>.txt    (settings and draft text for the Methods section)");
 print("  Location: " + outputDir);
 
 // Deferred-sample report (Phase 1 C / Phase 2 partial / Block 4P leftovers).
@@ -1861,6 +1945,7 @@ showMessage("R_Eye Analysis Complete",
     "\n\nOutput files:" +
     "\n  - Particle_R_FolderName.csv" +
     "\n  - Particle_R_Summary.csv  (excluded counts per folder)" +
+    "\n  - Methods_FolderName.txt  (settings and draft text for a paper)" +
     "\n\nLocation: " + outputDir +
     deferMsg);
 
@@ -1905,6 +1990,10 @@ function deleteVersionOutput(versionName, sep) {
     csvPath = outputDir + "Particle_R_" + versionName + ".csv";
     if (File.exists(csvPath)) {
         File.delete(csvPath);
+    }
+    methodsPath = outputDir + "Methods_" + versionName + ".txt";
+    if (File.exists(methodsPath)) {
+        File.delete(methodsPath);
     }
 }
 
@@ -1983,6 +2072,7 @@ function deferImages(versionName, imageNames, sep) {
         oneName = replace(oneName, " +$", "");
         if (oneName != "") {
             removeImageRowsFromCSV(versionName, oneName);
+            dropImageRecord(oneName);
             deleteImagePNG(versionName, oneName, sep);
             addPendingImage(versionName, oneName, sep);
             print("    Deferred image '" + oneName +
@@ -2005,6 +2095,201 @@ function clearPendingMarker(versionName, sep) {
         File.delete(markerPath);
     }
 }
+
+// ============================================================
+// Record for the Methods section (Methods_<sample>.txt)
+// ============================================================
+// The file has three parts:
+//   [Record] settings and totals of the sample
+//   [Images] one line per image
+//   [Draft text] English text that can be edited and used in a paper
+// The text is built from the values that were really used, so that it always
+// agrees with the analysis. Folder paths are not recorded, because they can
+// contain a user name.
+
+// Name of a grain type (0 = standard, 1 = opaque grains only).
+function grainTypeName(opaque) {
+    if (opaque == 1) return "Opaque grains only";
+    return "Standard";
+}
+
+// Removes the record of one image. File names never contain a comma.
+function dropImageRecord(fileName) {
+    recLines = split(imageRecords, "\n");
+    kept = "";
+    for (rl = 0; rl < recLines.length; rl++) {
+        if (recLines[rl] != "" && startsWith(recLines[rl], fileName + ",") == 0) {
+            kept = kept + recLines[rl] + "\n";
+        }
+    }
+    imageRecords = kept;
+}
+
+// Adds the record of one image. An older record of the same image is replaced,
+// so an image that is analyzed again is counted once.
+//   extra : additional columns, starting with a comma ("" if none)
+function recordImage(fileName, detected, valid, exclMajor, exclAR, extra) {
+    dropImageRecord(fileName);
+    imageRecords = imageRecords + fileName + "," +
+        lastCut + "," + lastOtsu + "," + lastBackground + "," +
+        detected + "," + valid + "," + exclMajor + "," + exclAR + extra + "\n";
+}
+
+// Reads Methods_<sample>.txt of a pending sample: restores imageRecords and
+// returns the grain type used so far. Returns 0 (standard) without a file.
+function loadMethods(versionName) {
+    imageRecords = "";
+    savedType    = 0;
+    methodsPath  = outputDir + "Methods_" + versionName + ".txt";
+    if (File.exists(methodsPath)) {
+        metLines = split(File.openAsString(methodsPath), "\n");
+        inImages = 0;
+        for (ml = 0; ml < metLines.length; ml++) {
+            oneLine = replace(metLines[ml], "\r", "");
+            if (startsWith(oneLine, "Grain type") &&
+                indexOf(oneLine, "Opaque") >= 0) savedType = 1;
+            if (startsWith(oneLine, "[")) inImages = 0;
+            if (inImages == 1 && indexOf(oneLine, ",") > 0) {
+                imageRecords = imageRecords + oneLine + "\n";
+            }
+            // The header line is skipped: reading starts on the next line.
+            if (startsWith(oneLine, "FileName,")) inImages = 1;
+        }
+    }
+    return savedType;
+}
+
+// Adds up one column of the image records.
+//   column : 4 = detected, 5 = valid, 6 = excluded (major), 7 = excluded (AR)
+function sumRecords(column) {
+    total    = 0;
+    recLines = split(imageRecords, "\n");
+    for (rl = 0; rl < recLines.length; rl++) {
+        if (recLines[rl] != "") {
+            col   = split(recLines[rl], ",");
+            total = total + parseInt(col[column]);
+        }
+    }
+    return total;
+}
+
+// Writes Methods_<sample>.txt.
+//   status : 1 = complete, 2 = some images are still to be re-photographed
+function writeMethods(versionName, status) {
+    // Totals over all images
+    nImg = 0; sumDet = 0; sumVal = 0; sumMaj = 0; sumAR = 0;
+    minCut = 256; maxCut = -1; minScale = 1e30; maxScale = -1;
+    recLines = split(imageRecords, "\n");
+    for (rl = 0; rl < recLines.length; rl++) {
+        if (recLines[rl] != "") {
+            col = split(recLines[rl], ",");
+            nImg++;
+            minCut = minOf(minCut, parseInt(col[1]));
+            maxCut = maxOf(maxCut, parseInt(col[1]));
+            sumDet += parseInt(col[4]);
+            sumVal += parseInt(col[5]);
+            sumMaj += parseInt(col[6]);
+            sumAR  += parseInt(col[7]);
+            if (col.length > 9) {
+                minScale = minOf(minScale, parseFloat(col[9]));
+                maxScale = maxOf(maxScale, parseFloat(col[9]));
+            }
+        }
+    }
+
+    // Particles in the CSV file: the number that is used for the statistics
+    nCsv = 0;
+    csvPath = outputDir + "Particle_R_" + versionName + ".csv";
+    if (File.exists(csvPath)) {
+        csvRows = split(File.openAsString(csvPath), "\n");
+        for (cr = 1; cr < csvRows.length; cr++) {
+            if (indexOf(csvRows[cr], ",") > 0) nCsv++;
+        }
+    }
+
+    // Date
+    getDateAndTime(mYear, mMonth, mDow, mDay, mHour, mMin, mSec, mMsec);
+    mMonth++;
+    mmStr = d2s(mMonth, 0); if (mMonth < 10) mmStr = "0" + mmStr;
+    ddStr = d2s(mDay, 0);   if (mDay   < 10) ddStr = "0" + ddStr;
+
+    // Wording of the threshold
+    if (opaqueGrains == 1) {
+        thrName = "Otsu level";
+        thrText = "Images were binarized at the Otsu threshold (Otsu, 1979)\n" +
+                  "and smoothed with a 3 x 3 median filter.";
+    } else {
+        thrName = "midpoint of the Otsu level and the background gray level";
+        thrText = "Images were binarized at the midpoint between the Otsu threshold\n" +
+                  "(Otsu, 1979) and the gray level of the background, and smoothed with a\n" +
+                  "3 x 3 median filter.";
+    }
+    thrRange = "";
+    if (nImg > 0) {
+        thrRange = ", " + minCut;
+        if (maxCut > minCut) thrRange = thrRange + " to " + maxCut;
+    }
+
+    imgWord = "" + nImg + " images";
+    if (nImg == 1) imgWord = "one image";
+
+    // ---- [Record] ----
+    txt = "Methods record of R_Toolkit (" + toolName + ")\n\n[Record]\n" +
+        "Sample                : " + versionName + "\n" +
+        "Software              : R_Toolkit " + toolVersion + " (" + toolName + ".ijm)\n" +
+        "ImageJ, Java          : " + getVersion() + ", " + getInfo("java.version") + "\n" +
+        "Date                  : " + d2s(mYear, 0) + "/" + mmStr + "/" + ddStr + "\n" +
+        "Grain type            : " + grainTypeName(opaqueGrains) + "\n" +
+        "Threshold (gray level): " + thrName + thrRange + "\n" +
+        "Filter                : 3 x 3 median\n";
+    txt = txt +
+        "Not measured          : particles touching the image edge\n" +
+        "Images                : " + nImg + "\n" +
+        "Detected particles    : " + sumDet + "\n" +
+        "Excluded, major<100 px: " + sumMaj + "\n" +
+        "Excluded, AR>10       : " + sumAR + "\n" +
+        "Valid particles       : " + nCsv + "\n";
+    if (status != 1) {
+        txt = txt + "Status                : INCOMPLETE - some images are to be re-photographed\n";
+    }
+    if (sumVal != nCsv) {
+        txt = txt + "Note                  : the particles of some images are not listed below\n" +
+            "                        (processed before version 2.1, or the CSV was edited)\n";
+    }
+
+    // ---- [Images] ----
+    extraHeader = "";
+    txt = txt + "\n[Images]\n" +
+        "FileName,Threshold,Otsu,Background,Detected,Valid,Excl_major,Excl_AR" +
+        extraHeader + "\n" + imageRecords;
+
+    // ---- [Draft text] ----
+    txt = txt + "\n[Draft text]  Check the text, fill in the brackets, and edit it before use.\n" +
+        "Set the roundness parameter R in italics (this text file cannot show italics).\n\n" +
+        "The roundness parameter R (Takashimizu & Iiyoshi, 2016) was measured with\n" +
+        "R_Toolkit version " + toolVersion + " (" + toolName + "; Takashimizu, 2026) in ImageJ " + getVersion() + ".\n" +
+        "Photographs of the particles were taken with [camera] using [lighting].\n";
+    txt = txt +
+        "Labels and other unwanted objects were erased manually.\n" + thrText + "\n" +
+        "Particles touching the image edge, particles with a major axis shorter than\n" +
+        "100 pixels, and particles with an aspect ratio above 10 were excluded.\n" +
+        "R was calculated for " + nCsv + " particles in " + imgWord + " as\n" +
+        "R = circularity + (0.913 - C_AR), where C_AR is a sixth-order polynomial of\n" +
+        "the aspect ratio (Takashimizu & Iiyoshi, 2016).\n";
+    if (opaqueGrains == 1) {
+        txt = txt + "All particles were opaque.\n";
+    }
+
+    txt = txt + "\n[References]\n" +
+        "Otsu, N., 1979, IEEE Transactions on Systems, Man, and Cybernetics, 9(1), 62-66.\n" +
+        "Takashimizu, Y., 2026, R_Toolkit, Zenodo, https://doi.org/10.5281/zenodo.20316299\n" +
+        "Takashimizu, Y. & Iiyoshi, M., 2016, Progress in Earth and Planetary Science,\n" +
+        "  3, 2, https://doi.org/10.1186/s40645-015-0078-x\n";
+
+    File.saveString(txt, outputDir + "Methods_" + versionName + ".txt");
+    print("Methods record saved: Methods_" + versionName + ".txt");
+}
+
 
 // ------------------------------------------------------------
 // binarizeGrains(backgroundGray, logTag)
@@ -2039,6 +2324,13 @@ function binarizeGrains(backgroundGray, logTag) {
     // [b] Midpoint between the Otsu level and the background gray.
     cutGray = round((otsuGray + backgroundGray) / 2);
 
+    //     Opaque grains have no bright rims, so the Otsu level itself is used.
+    //     It lies farther from the background gray, so dark parts of an uneven
+    //     background (such as clouds) are not detected as grains.
+    if (opaqueGrains == 1) {
+        cutGray = otsuGray;
+    }
+
     // Safeguard: if Otsu is not below the background gray (e.g. an image with
     // no grains), the midpoint is meaningless; keep the Otsu level.
     if (cutGray >= backgroundGray) {
@@ -2059,6 +2351,11 @@ function binarizeGrains(backgroundGray, logTag) {
 
     print(logTag + "Threshold: " + cutGray +
           "  (Otsu " + otsuGray + ", background " + backgroundGray + ")");
+
+    // [f] Keep the levels for the record in Methods_<sample>.txt.
+    lastCut        = cutGray;
+    lastOtsu       = otsuGray;
+    lastBackground = backgroundGray;
 }
 
 // ------------------------------------------------------------

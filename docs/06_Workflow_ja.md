@@ -15,7 +15,7 @@
    ▼
 R_Scale.ijm  または  R_Eye.ijm          （ImageJ：粒子検出・R 計算）
    │   出力: output_R_Scale/ または output_R_Eye/
-   │        └ Particle_R_<sample>.csv
+   │        └ Particle_R_<sample>.csv / Methods_<sample>.txt
    │
    │  ★手動コピー（＋R_Scale なら Sieve_Analysis.csv も用意）
    ▼
@@ -24,7 +24,7 @@ input_R_Stat/
    ▼
 R_Stat.R                                （R：統計解析）
    │   出力: output_R_Stat/
-   │        └ Stats_*.csv / Histogram_*.csv
+   │        └ Stats_*.csv / Histogram_*.csv / Methods_R_Stat.txt
    │
    │  （自動：R_Graph が output_R_Stat を直接読む）
    ▼
@@ -85,13 +85,13 @@ R_Graph.R は `output_R_Stat/` を直接読むため，手動コピーは不要�
 5. **R_Stat.R** を実行（`input_R_Stat` を選択）→ `output_R_Stat/` に統計・ヒストグラム
 6. **R_Graph.R** を実行（`output_R_Stat` を選択）→ `output_R_Graph/` に最大5種類の図
 
-### R_Eye 経路（篩なし・R のみ）
+### R_Eye 経路（篩なし・*R* のみ）
 
 1. `input_R_Eye/<sample>/` に画像を配置
 2. **R_Eye.ijm** を実行 → `output_R_Eye/Particle_R_*.csv`
 3. `Particle_R_*.csv` を `input_R_Stat/` にコピー（Sieve_Analysis.csv 不要）
 4. **R_Stat.R** を実行（`input_R_Stat` を選択）→ `output_R_Stat/` に統計・ヒストグラム
-5. **R_Graph.R** を実行（`output_R_Stat` を選択）→ `output_R_Graph/` に R ヒストグラム（Fig3.1）
+5. **R_Graph.R** を実行（`output_R_Stat` を選択）→ `output_R_Graph/` に *R* ヒストグラム（Fig3.1）
 
 ---
 

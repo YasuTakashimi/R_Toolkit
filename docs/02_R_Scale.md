@@ -3,7 +3,7 @@
 *[日本語版はこちら / Japanese version here](02_R_Scale_ja.md)*
 *[← Back to the overall guide](00_README.md)*
 
-R_Scale.ijm is an ImageJ macro that performs scale calibration (px/mm) and measures, in addition to the roundness parameter R, the **grain size in mm**. It supports both samples that have undergone sieve analysis and those that have not.
+R_Scale.ijm is an ImageJ macro that performs scale calibration (px/mm) and measures, in addition to the roundness parameter *R*, the **grain size in mm**. It supports both samples that have undergone sieve analysis and those that have not.
 
 ---
 
@@ -11,7 +11,7 @@ R_Scale.ijm is an ImageJ macro that performs scale calibration (px/mm) and measu
 
 R_Scale.ijm semi-automatically measures the following from particle images:
 
-- The roundness parameter R (Takashimizu & Iiyoshi, 2016)
+- The roundness parameter *R* (Takashimizu & Iiyoshi, 2016)
 - Aspect ratio and circularity
 - **Grain size in mm** based on scale calibration (arithmetic mean diameter, geometric mean diameter, minimum/maximum Feret diameter)
 - (In sieve analysis mode) statistics per sieve class
@@ -23,7 +23,7 @@ R_Scale.ijm semi-automatically measures the following from particle images:
 | Scale calibration (px/mm) | Yes | No |
 | Grain size in mm | Output | Not output |
 | Sieve analysis | Selectable on/off | None |
-| Use case | Analysis where you also want the grain size | Analysis where R alone is sufficient |
+| Use case | Analysis where you also want the grain size | Analysis where *R* alone is sufficient |
 
 If you do not need grain size in mm, or you work with images that lack scale information, use [R_Eye.ijm](03_R_Eye.md) instead.
 
@@ -83,7 +83,7 @@ At the start of a session, select the sieve analysis mode.
 | Choice | Meaning |
 |---|---|
 | **Yes (sieved sample)** | A sieved sample. Sieve-class-weighted statistics are available |
-| **No (unsieved/raw sample)** | An unsieved sample. Sieving is skipped; R and grain size only |
+| **No (unsieved/raw sample)** | An unsieved sample. Sieving is skipped; *R* and grain size only |
 
 **If you choose Yes**, you then select the sieve interval.
 
@@ -115,7 +115,18 @@ Select the samples to analyze.
 
 `[new]` indicates a first-time analysis, `[previous run found]` a previously analyzed sample, and `[PENDING re-analysis]` a sample with images still deferred for re-photography (see Section 6).
 
-### 3.5 Re-analysis mode
+### 3.5 Grain type
+
+Choose how the binarization threshold is determined. **If in doubt, choose "Standard" (default).**
+
+| Option | Photographs |
+|---|---|
+| **Standard** | Most photographs, including those of opaque particles. Default |
+| **Opaque grains only** | Photographs with an uneven background, such as a cloudy sky, in which dark parts of the background are detected as particles. Use it **only for opaque particles** |
+
+If you choose "Opaque grains only" for photographs that include translucent particles (such as quartz), their bright rims can be classified as background, and *R* can be underestimated. **Use the same setting for all samples that you compare.** A sample with deferred images keeps the setting it was started with, whatever you choose here. See Section 7 of [08_Formulas.md](08_Formulas.md) for details.
+
+### 3.6 Re-analysis mode
 
 Displayed when previously analyzed samples are included in the selection.
 
@@ -130,11 +141,13 @@ Choosing Delete opens a dialog to select which versions to delete (all unchecked
 
 ## 4. Per-Image Operations
 
-For each image, perform the following in order.
+For each image, perform the following in order. Every screen shows the image number and the file name (e.g., `Image 4 of 15`).
 
 ### 4.1 Entering the sieve class (sieve mode only)
 
-When sieve mode is Yes, enter the sieve class (phi value) for each image. This becomes the `sieve_phi` column in the CSV.
+When sieve mode is Yes, enter the sieve class (phi value) for each image. Enter the **fine-grained end** of the class (e.g., −1.0 for −1.5 to −1.0 phi). This becomes the `sieve_phi` column in the CSV.
+
+The field is empty at first for every image, so that the value of the previous image is not used by mistake. Check the file name shown on the screen when you enter the value.
 
 ### 4.2 Scale calibration
 
@@ -163,7 +176,7 @@ Specify the length of the scale bar in the image to determine the px/mm correspo
 1. **First image after any change of magnification:** check that the **numbers on the scale** covered by the line match the reference length you chose. Long marks are not always 1 cm apart (some rulers have them every 5 mm)
 2. **From the second image on:** the Confirm Calibration screen shows the difference from the px/mm of the previous image. If the magnification is the same but the difference is **over 1%**, choose "Redo" and draw the line again (1% is a guideline; a difference is normal when the magnification has changed)
 
-> The calibration is used only for particle size in mm. **R is calculated in pixels, so a calibration error does not affect R.**
+> The calibration is used only for particle size in mm. **R is calculated in pixels, so a calibration error does not affect *R*.**
 
 **Size warning (sieve mode only):** For each image, the median minor axis of the valid particles is divided by the sieve opening (2^(−φ) mm) and written to the Log as `Size check`. If this ratio is outside 0.85 to 1.25 × 2^(sieve interval) (0.85 to 1.77 for 1/2 phi), the warning `Check Scale and Sieve Class` appears.
 
@@ -189,7 +202,7 @@ Remove labels, scale bars, dust, and so on.
 
 The screens and the Log show the progress, for example `Image 3 of 18   (Sample: SampleA)`. When several samples are processed, the position of the sample is also shown, for example `Sample 2 of 4`.
 
-> **Also erase dark areas at the edges of the photograph.** If an edge is dark because of uneven lighting, its border is detected as many small dots, and more images are flagged for re-photography. The area you erase can shift the threshold slightly and therefore change R slightly (by at most 0.011 in the 18 images we checked).
+> **Also erase dark areas at the edges of the photograph.** If an edge is dark because of uneven lighting, its border is detected as many small dots, and more images are flagged for re-photography. The area you erase can shift the threshold slightly and therefore change *R* slightly (by at most 0.011 in the 18 images we checked).
 >
 > **Do not click Cancel.** It terminates the macro.
 
@@ -199,16 +212,16 @@ If you choose **"No particles in this image (skip analysis)"** in the scale cali
 
 ---
 
-## 5. Automated Processing (Binarization → Particle Detection → R Calculation)
+## 5. Automated Processing (Binarization → Particle Detection → *R* Calculation)
 
 After removing unwanted objects, the following run automatically:
 
-1. **Automatic binarization** (the threshold is the midpoint between the Otsu level and the background gray level, followed by a 3 × 3 median filter; see Section 7 of [08_Formulas.md](08_Formulas.md))
+1. **Automatic binarization** (the threshold is the midpoint between the Otsu level and the background gray level, followed by a 3 × 3 median filter; with "Opaque grains only", the Otsu level itself is used; see Section 7 of [08_Formulas.md](08_Formulas.md))
 2. **Saving the binarized PNG** (`output_R_Scale/<sample>/`; white background, black particles)
 3. **Particle detection** via Analyze Particles
-4. **Calculation of R values and grain size, and CSV output**
+4. **Calculation of *R* values and grain size, and CSV output**
 
-> **Do not mix these results with earlier ones.** The binarization method was changed in December 2026, so R and size values differ slightly from those obtained with earlier versions, even for the same photograph. Before comparing samples, re-process all of them with the same version.
+> **Do not mix these results with earlier ones.** The binarization method was changed in December 2026, so *R* and size values differ slightly from those obtained with earlier versions, even for the same photograph. Before comparing samples, re-process all of them with the same version. Binarization with "Standard" in v2.1 is identical to that in v2.0.
 
 ---
 
@@ -260,7 +273,7 @@ When an image is deferred:
 2. Run R_Scale. The sample is shown as `[PENDING re-analysis]` and is selected by the default option "New and pending"
 3. Only the deferred images are processed, and their results are added to the existing ones
 
-> If a deferred image is not found, it stays deferred. In this case, the detected and excluded counts in the Summary cover only the re-photographed images (the number of valid particles covers the whole sample).
+> If a deferred image is not found, it stays deferred. The Summary of a resumed sample covers the whole sample, including the images processed earlier. For samples started with v2.0, however, the detected and excluded counts do not include the exclusions of the images processed earlier (the number of valid particles covers the whole sample).
 
 > In any case, `Reshoot_<sample>.txt` (a list of flagged images and the log) is output.
 
@@ -291,6 +304,7 @@ output_R_Scale/
 ├── Particle_R_SampleA.csv         <- particle data (per sample)
 ├── Particle_R_Summary.csv         <- summary (cumulative across all runs)
 ├── Log_SampleA.txt                <- run log
+├── Methods_SampleA.txt            <- record for the Methods section of a paper
 ├── Reshoot_SampleA.txt            <- list of flagged images (when applicable)
 └── ReAnalysis_Required.txt        <- list of images to re-photograph (when applicable)
 ```
@@ -316,7 +330,20 @@ Whether the `sieve_phi` column is present depends on the sieve mode.
 | D_Feret_max_mm | Maximum Feret diameter (mm) |
 | Circ_I | Circularity |
 | AR_I | Aspect ratio |
-| R | Roundness parameter R |
+| R | Roundness parameter *R* |
+
+### Methods_<sample>.txt (record for the Methods section of a paper)
+
+For each sample, the settings actually used and the resulting counts are saved in a text file.
+
+| Part | Contents |
+|---|---|
+| [Record] | Versions of R_Toolkit and ImageJ, grain type, threshold, scale, sieve interval, number of images, and numbers of detected, excluded, and valid particles |
+| [Images] | Threshold and particle counts, sieve class, and scale of each image |
+| [Draft text] | English draft for the Methods section. Replace the parts in square brackets, such as `[camera]` |
+| [References] | References to cite |
+
+While deferred images remain, the record is marked `INCOMPLETE`. Always check the draft, and set *R* in italics, before you use it.
 
 ### Columns in Particle_R_Summary.csv
 

@@ -11,7 +11,7 @@ This page summarizes how to cite R_Toolkit, the license, and the support channel
 
 ### Citing the paper
 
-When publishing research that uses R_Toolkit, please cite the following paper, which proposed the definition of roundness R.
+When publishing research that uses R_Toolkit, please cite the following paper, which proposed the definition of roundness *R*.
 
 > Takashimizu, Y. & Iiyoshi, M., 2016,
 > New parameter of roundness *R*: circularity corrected by aspect ratio.
@@ -20,9 +20,18 @@ When publishing research that uses R_Toolkit, please cite the following paper, w
 
 ### Citing the software
 
-To cite the software itself, please use the Zenodo DOI below, which covers all versions, and state the version you used (e.g., v2.0).
+To cite the software itself, please use the Zenodo DOI below, which covers all versions, and state the version you used (e.g., v2.1).
 
 > DOI: [10.5281/zenodo.20316299](https://doi.org/10.5281/zenodo.20316299)
+
+### Writing the Methods section of a paper
+
+The information needed for the Methods section is saved automatically in the following files. Both include an English draft.
+
+- `Methods_<sample>.txt` (R_Scale / R_Eye): measurement settings, number of images, and number of particles
+- `Methods_R_Stat.txt` (R_Stat): how the statistics were calculated, and the version of R
+
+Check the draft against your own work, replace the parts in square brackets, such as `[camera]` and `[lighting]`, and set *R* in italics.
 
 ---
 

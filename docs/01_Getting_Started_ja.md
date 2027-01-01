@@ -12,7 +12,13 @@
 円磨度を正確に計測するには，**粒子のシルエットがくっきり識別できる画像**を用意することが重要です．**背面からの透過光（バックライト）撮影を推奨します．**
 
 - **屋内：** ライトボックス（透過光テーブル）の上に粒子を置くと，輪郭が鮮明になります．
-- **屋外：** 透明な板の上に粒子を置き，空を背景にして下から撮影すると，粒子の輪郭がはっきりします．
+- **屋外：** 透明な板の上に粒子を置き，空を背景にして下から撮影すると，粒子の輪郭がはっきりします．曇りの日でも撮れます（下の図）．
+
+<img src="images/Outdoor_photography.jpg" alt="野外での撮影の流れ．1 川原で礫を採る．2 透明な板の台を組み立て，カメラを上に向けて下に置く．3 板の上に礫を離して並べる．4 空を背景に，下から撮る．" width="800">
+
+> 新潟県加治川の礫の例です．礫どうしが触れないように並べます．下から撮るので左右は逆になりますが，*R* の値には影響しません．写り込んだ枠は，不要物体を除去する画面で囲んで消します．R_Scale では，スケールの較正に使う定規も板の上に置いてください．
+>
+> **空の明るさにむらがあるときは，「Grain Type」の画面で「Opaque grains only」を選んでください．** 既定の「Standard」では，暗い雲の部分が粒子と判定され，近くの粒子とつながることがあります．この図の写真では，「Standard」で正しく分かれなかった礫も，「Opaque grains only」では50個すべてを1つずつ測れました．この設定は，礫のような不透明な粒子だけに使えます．どちらの設定でも，出力された二値化画像（PNG）で，粒子が1つずつ正しく取れているかを必ず確かめてください（[08_Formulas_ja.md](08_Formulas_ja.md) 第7節）．
 
 > **必要な条件：背景が明るく，粒子が暗い写真を使ってください．** マクロは，明るさ 128〜255（0 が黒，255 が白）で最も多い値を背景の明るさとみなします．暗い背景に明るい粒子を置いた写真は測定できません．
 >
@@ -26,18 +32,30 @@
 
 ImageJ マクロ（`R_Scale.ijm` / `R_Eye.ijm`）を実行するために必要です．
 
-1. [https://fiji.sc](https://fiji.sc) から Fiji をダウンロード
-2. 解凍して任意の場所に置く（インストール作業は不要）
+1. [Fiji の配布ページ](https://imagej.net/software/fiji/downloads) の**いちばん上の表**から，お使いの OS 用のものをダウンロード（Windows パソコンの多くは `x86-64`）
+2. 解凍して，自分のユーザーフォルダの中に置く（例：`C:\Users\ユーザー名\Fiji`．インストール作業は不要）
 3. Fiji を起動できることを確認
+4. Fiji の小さな横長の画面で，いちばん下の欄（ステータスバー）をクリックし，**Java 21** 以降と表示されることを確認
 
 **要件：** ImageJ 2.x，Java 21 以降．
+
+> **つまずきやすい点**
+>
+> - **ページの下のほうにある古い版（Java 8 用など）は選ばないでください．** R_Toolkit は Java 21 で動作を確かめています．
+> - **「Portable (no JDK)」も選ばないでください．** Java が入っていないため，別に用意する必要があります．
+> - **`C:\Program Files` には置かないでください．** Windows が Fiji の書き込みを止めるため，更新できなくなります．
 
 ### 1.2 R と RStudio
 
 統計解析（`R_Stat.R`）と作図（`R_Graph.R`）に必要です．
 
-1. R 本体を [https://www.r-project.org](https://www.r-project.org) からダウンロードしてインストール
-2. RStudio を [https://posit.co](https://posit.co) からダウンロードしてインストール
+**R を先に，RStudio を後に**入れてください．RStudio は R を使うための画面で，R 本体がないと動きません．
+
+1. R 本体を [https://cloud.r-project.org](https://cloud.r-project.org) からダウンロードしてインストール
+2. RStudio Desktop（無料）を [RStudio の配布ページ](https://docs.posit.co/ide/user/download.html) からダウンロードしてインストール（同じページで勧められる Positron は別のソフトです）
+3. RStudio を起動し，左側の **Console** に `R version …` と表示されることを確認
+
+最新の RStudio は，Windows 11 と macOS 15 以降に対応しています（2026年12月に確認）．それより古い OS では，[以前の版の一覧](https://docs.posit.co/supported-versions/rstudio.html) をご覧ください．
 
 > **重要：** R スクリプトはフォルダ選択ダイアログに `rstudioapi` を使うため，**RStudio 上で実行する**ことを前提としています．R 単体やほかの IDE では動作を確認していません．
 >
@@ -50,6 +68,13 @@ RStudio を起動し，コンソールで次を実行してください．
 ```r
 install.packages("rstudioapi")
 install.packages("ggplot2")
+```
+
+終わったら，次の2行を実行してください．どちらも版の番号が表示されれば，準備は完了です．
+
+```r
+packageVersion("rstudioapi")
+packageVersion("ggplot2")
 ```
 
 | パッケージ | 用途 | 必要なスクリプト |
@@ -116,12 +141,12 @@ install.packages("ggplot2")
 3. `R_Scale.ijm`（または `R_Eye.ijm`）を選んで開く（すぐに実行が始まる）
 4. 起動画面（作者情報・引用情報）で「OK」
 5. `input_R_Scale`（または `input_R_Eye`）フォルダを選択
-6. 解析するサンプルを選ぶダイアログが出るので選択
+6. 解析するサンプルを選ぶダイアログが出るので選択し，続く「Grain Type」の画面で設定を選ぶ（**迷ったら既定の「Standard」**）
 7. 画像ごとに，不要物体（ラベル・スケールバー・ゴミ）を除去する画面が出る
    - 除去したい物体を矩形・多角形・フリーハンドで1つずつ囲む（粒子に触れない）→ OK で背景の明るさに合わせて消す
    - 写真の端に暗い部分があれば，それも同じように囲んで消す
    - すべて除去し終えたら「Yes - proceed to binarization」
-8. 自動で二値化・粒子検出・R 計算が走り，`Particle_R_<sample>.csv` が出力される
+8. 自動で二値化・粒子検出・*R* 計算が走り，`Particle_R_<sample>.csv` と，論文の方法を書くための記録 `Methods_<sample>.txt` が出力される
 
 出力先は `output_R_Scale/`（または `output_R_Eye/`）です．
 
@@ -145,7 +170,7 @@ install.packages("ggplot2")
 1. RStudio で `scripts/R_Stat.R` を開く
 2. **Source** ボタン（または Ctrl+Shift+S）で実行（Ctrl+Enter での全選択実行は避けてください）
 3. フォルダ選択ダイアログで `input_R_Stat` フォルダを選択
-4. R ビン幅などの設定ダイアログに答える
+4. *R* ビン幅などの設定ダイアログに答える
 5. 統計ファイルが `output_R_Stat/` に出力される
 
 R_Stat.R は `Particle_R_*.csv` の列を見て，**R_Scale 経路か R_Eye 経路かを自動判別**します（`sieve_phi` 列の有無で判定）．
@@ -165,7 +190,7 @@ R_Graph.R も `output_R_Stat/` 内のファイル名から経路を自動判別�
 
 主な出力：
 - R_Scale：`<sample>_Fig3.1_R_histogram_R_Scale.png` ほか複数の図
-- R_Eye：`<sample>_Fig3.1_R_histogram_R_Eye.png`（R ヒストグラムのみ）
+- R_Eye：`<sample>_Fig3.1_R_histogram_R_Eye.png`（*R* ヒストグラムのみ）
 
 ### ステップ 5：出力を確認する
 

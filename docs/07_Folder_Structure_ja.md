@@ -92,8 +92,10 @@ ImageJ 層（R_Scale / R_Eye）の出力ファイル名には経路名を付け�
 | 層 | R_Scale 由来 | R_Eye 由来 |
 |---|---|---|
 | ImageJ 出力（粒子 CSV） | `Particle_R_<sample>.csv` | `Particle_R_<sample>.csv`（共通） |
+| ImageJ 出力（論文の方法の記録） | `Methods_<sample>.txt` | `Methods_<sample>.txt`（共通） |
 | R_Stat 出力（統計） | `Stats_R_Scale_*.csv` | `Stats_R_Eye_*.csv` |
 | R_Stat 出力（ヒストグラム） | `Histogram_R_Scale_<sample>.csv` | `Histogram_R_Eye_<sample>.csv` |
+| R_Stat 出力（論文の方法の記録） | `Methods_R_Stat.txt` | `Methods_R_Stat.txt`（共通） |
 | R_Graph 出力（図） | `<sample>_Fig3.x_..._R_Scale.{png,pdf}` | `<sample>_Fig3.1_..._R_Eye.{png,pdf}` |
 
 > **設計の考え方：** ImageJ の出力（`Particle_R_*.csv`）は経路名を含みません．どちらの経路かは，R_Stat.R が CSV の `sieve_phi` 列の有無で自動判別します（[04_R_Stat_ja.md](04_R_Stat_ja.md) 参照）．
@@ -110,6 +112,8 @@ output_R_Scale/
 ├── SampleA_v2/                    ← 2回目
 ├── Particle_R_SampleA.csv
 ├── Particle_R_SampleA_v2.csv
+├── Methods_SampleA.txt
+├── Methods_SampleA_v2.txt
 └── Particle_R_Summary.csv
 ```
 

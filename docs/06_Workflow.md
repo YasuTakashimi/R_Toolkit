@@ -15,7 +15,7 @@ This page explains how the four scripts (R_Scale / R_Eye → R_Stat → R_Graph)
    v
 R_Scale.ijm  or  R_Eye.ijm              (ImageJ: particle detection, R calculation)
    |   Output: output_R_Scale/ or output_R_Eye/
-   |          Particle_R_<sample>.csv
+   |          Particle_R_<sample>.csv / Methods_<sample>.txt
    |
    |  *Manual copy (+ prepare Sieve_Analysis.csv for R_Scale)
    v
@@ -24,7 +24,7 @@ input_R_Stat/
    v
 R_Stat.R                                (R: statistical analysis)
    |   Output: output_R_Stat/
-   |          Stats_*.csv / Histogram_*.csv
+   |          Stats_*.csv / Histogram_*.csv / Methods_R_Stat.txt
    |
    |  (Automatic: R_Graph reads output_R_Stat directly)
    v
@@ -85,13 +85,13 @@ R_Graph.R reads `output_R_Stat/` directly, so no manual copy is needed. After ru
 5. Run **R_Stat.R** (select `input_R_Stat`) → statistics and histograms in `output_R_Stat/`
 6. Run **R_Graph.R** (select `output_R_Stat`) → up to five types of figures in `output_R_Graph/`
 
-### R_Eye path (no sieving; R only)
+### R_Eye path (no sieving; *R* only)
 
 1. Place images in `input_R_Eye/<sample>/`
 2. Run **R_Eye.ijm** → `output_R_Eye/Particle_R_*.csv`
 3. Copy `Particle_R_*.csv` into `input_R_Stat/` (no Sieve_Analysis.csv needed)
 4. Run **R_Stat.R** (select `input_R_Stat`) → statistics and histograms in `output_R_Stat/`
-5. Run **R_Graph.R** (select `output_R_Stat`) → R histogram (Fig3.1) in `output_R_Graph/`
+5. Run **R_Graph.R** (select `output_R_Stat`) → *R* histogram (Fig3.1) in `output_R_Graph/`
 
 ---
 
