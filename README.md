@@ -13,7 +13,7 @@ A suite of ImageJ macros and R scripts for semi-automatically measuring, analyzi
 
 > **New to Fiji or R?** [Getting Started](docs/01_Getting_Started.md#1-installation) takes you from installing Fiji, R, and RStudio through your first analysis.
 
-**Version:** 2.0 (2026)  
+**Version:** 2.1 (2027)  
 **Author:** TAKASHIMIZU, Yasuhiro (Laboratory of Geology, Faculty of Education, Niigata University)  
 **License:** MIT License
 

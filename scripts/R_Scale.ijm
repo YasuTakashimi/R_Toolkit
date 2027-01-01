@@ -3947,7 +3947,7 @@ function writeMethods(versionName, status) {
     txt = txt + "\n[Draft text]  Check the text, fill in the brackets, and edit it before use.\n" +
         "Set the roundness parameter R in italics (this text file cannot show italics).\n\n" +
         "The roundness parameter R (Takashimizu & Iiyoshi, 2016) was measured with\n" +
-        "R_Toolkit version " + toolVersion + " (" + toolName + "; Takashimizu, 2026) in ImageJ " + getVersion() + ".\n" +
+        "R_Toolkit version " + toolVersion + " (" + toolName + "; Takashimizu, 2027) in ImageJ " + getVersion() + ".\n" +
         "Photographs of the particles were taken with [camera] using [lighting].\n";
     txt = txt + "The scale of each photograph was calibrated with [a ruler in the photograph].\n";
     if (sieveMode == 1) {
@@ -3967,7 +3967,7 @@ function writeMethods(versionName, status) {
 
     txt = txt + "\n[References]\n" +
         "Otsu, N., 1979, IEEE Transactions on Systems, Man, and Cybernetics, 9(1), 62-66.\n" +
-        "Takashimizu, Y., 2026, R_Toolkit, Zenodo, https://doi.org/10.5281/zenodo.20316299\n" +
+        "Takashimizu, Y., 2027, R_Toolkit, Zenodo, https://doi.org/10.5281/zenodo.20316299\n" +
         "Takashimizu, Y. & Iiyoshi, M., 2016, Progress in Earth and Planetary Science,\n" +
         "  3, 2, https://doi.org/10.1186/s40645-015-0078-x\n";
 

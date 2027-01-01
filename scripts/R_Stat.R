@@ -1064,14 +1064,14 @@ record <- c(
 if (is_eye) {
   draft <- c(
     "Statistics of R were calculated with R_Toolkit version 2.1 (R_Stat; Takashimizu,",
-    paste0("2026) in R ", r_ver, " (R Core Team). The mean, standard deviation, median and quartiles"),
+    paste0("2027) in R ", r_ver, " (R Core Team). The mean, standard deviation, median and quartiles"),
     "were obtained from the individual particles, without weighting. The median and",
     "quartiles were determined by linear interpolation of the cumulative distribution."
   )
 } else {
   draft <- c(
     "Statistics of R were calculated with R_Toolkit version 2.1 (R_Stat; Takashimizu,",
-    paste0("2026) in R ", r_ver, " (R Core Team). Each particle was weighted by the mass"),
+    paste0("2027) in R ", r_ver, " (R Core Team). Each particle was weighted by the mass"),
     "percentage of its sieve class divided by the number of particles measured in that",
     "class. The mean, standard deviation, median and quartiles were obtained from the",
     "weighted particles. The median and quartiles were determined by linear",
@@ -1084,7 +1084,7 @@ draft <- c(draft,
   paste0("The mode was determined from a histogram with a bin width of ", bin_width_R, "."))
 
 refs <- c(
-  "Takashimizu, Y., 2026, R_Toolkit, Zenodo, https://doi.org/10.5281/zenodo.20316299",
+  "Takashimizu, Y., 2027, R_Toolkit, Zenodo, https://doi.org/10.5281/zenodo.20316299",
   "Takashimizu, Y. & Iiyoshi, M., 2016, Progress in Earth and Planetary Science,",
   "  3, 2, https://doi.org/10.1186/s40645-015-0078-x",
   if (!is_eye) "Folk, R. L. & Ward, W. C., 1957, Journal of Sedimentary Petrology, 27, 3-26.",
